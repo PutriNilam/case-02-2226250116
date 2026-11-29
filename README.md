@@ -7,13 +7,13 @@
 
 | | |
 |---|---|
-| Nama | [Nama lengkap] |
-| NPM | [NPM] |
-| Case | [NN]: [Nama case] |
+| Nama | [Putri Nilam] |
+| NPM | [2226250116] |
+| Case | [NN]: [02-Pemesanan Tiket Bioskop] |
 
 ## Deskripsi Aplikasi
 
-[Jelaskan singkat aplikasi yang dibangun, tujuan, dan aktor (Pelanggan/Admin).]
+[MyTiket merupakan aplikasi pemesanan tiket bioskop berbasis web yang dikembangkan menggunakan framework Laravel. Aplikasi ini memungkinkan pelanggan untuk melihat informasi film, memilih film yang ingin ditonton, melakukan pemesanan tiket, melakukan pembayaran serta melihat status transaksi dan pembayaran. Admin bertugas mengelola data aplikasi, melakukan verifikasi pendaftaran pelanggan, transaksi dan pembayaran, serta mengelola pengumuman.]
 
 ## Fitur Utama
 
@@ -36,11 +36,11 @@
 
 | Komponen | Versi / Keterangan |
 |---|---|
-| PHP | [versi] |
-| Laravel | [versi] |
-| Database | MySQL [versi], minimal 3 tabel |
-| Framework CSS | [Bootstrap/Tailwind/...] |
-| Library tambahan | [daftar library] |
+| PHP | 8.3.37|
+| Laravel | Versi stabil terbaru yang kompatibel, dibuat melalui Composer |
+| Database | MySQL dari Laragon |
+| Framework CSS | Tailwind CSS (bawaan starter Laravel) |
+| Library tambahan | Mengikuti dependensi bawaan starter Laravel |
 
 ## Struktur Database
 
@@ -48,16 +48,47 @@
 
 ## Instalasi
 
-```bash
-git clone [url-repo-ini]
-cd [nama-folder]
-composer install
-cp .env.example .env
-php artisan key:generate
-# atur koneksi database di .env
-php artisan migrate --seed
-php artisan serve
-```
+Project Laravel dibuat di folder `laravel-app` agar README asesmen ini tetap berada di root repository.
+
+1. Instal dan buka Laragon, lalu pilih PHP versi 8.2 atau lebih baru dan jalankan layanan yang diperlukan.
+2. Buka terminal Laragon pada folder repository ini. Pastikan perintah `php` dan `composer` tersedia.
+3. Jalankan bootstrap project dari PowerShell:
+
+   ```powershell
+   .\setup-laravel.ps1
+   ```
+
+   Alternatifnya, buat project secara manual:
+
+   ```powershell
+   composer create-project laravel/laravel laravel-app
+   cd laravel-app
+   php artisan key:generate
+   ```
+
+4. Buat database MySQL bernama `case_02_2226250116` melalui HeidiSQL atau phpMyAdmin Laragon.
+5. Atur koneksi database pada `laravel-app/.env`:
+
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=case_02_2226250116
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+6. Jalankan migrasi dan server development:
+
+   ```powershell
+   cd laravel-app
+   php artisan migrate
+   php artisan serve
+   ```
+
+7. Buka alamat yang ditampilkan Artisan (biasanya `http://127.0.0.1:8000`).
+
+Gunakan terminal Laragon agar versi PHP yang dipilih Laragon digunakan oleh Composer dan Artisan.
 
 ## Akun Demo
 
