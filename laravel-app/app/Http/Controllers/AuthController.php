@@ -11,10 +11,8 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showLogin(Request $request): View
+    public function showLogin(): View
     {
-        $this->rememberNext($request);
-
         return view('auth.login', ['cities' => config('locations.cities')]);
     }
 
@@ -53,20 +51,17 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->forget('url.intended');
 
         if ($request->user()->isAdmin()) {
-            $request->session()->forget('url.intended');
-
-            return redirect()->route('admin.registrations')->with('status', 'Login admin berhasil.');
+            return redirect()->route('home')->with('auth_success', 'Login admin berhasil.');
         }
 
-        return redirect()->intended(route('akun.status'))->with('status', 'Login berhasil.');
+        return redirect()->route('home')->with('auth_success', 'Login berhasil.');
     }
 
-    public function showRegister(Request $request): View
+    public function showRegister(): View
     {
-        $this->rememberNext($request);
-
         return view('auth.register', ['cities' => config('locations.cities')]);
     }
 
@@ -96,9 +91,11 @@ class AuthController extends Controller
 
         $user = User::create($validated);
         $request->session()->regenerate();
+        $request->session()->forget('url.intended');
 
-        return redirect()->route('register.pending')
-            ->with('registration_email', $user->email);
+        return redirect()->route('home')
+            ->with('registration_email', $user->email)
+            ->with('auth_success', 'Pendaftaran berhasil dikirim dan sedang menunggu persetujuan admin.');
     }
 
     public function logout(Request $request): RedirectResponse
@@ -110,16 +107,4 @@ class AuthController extends Controller
         return redirect()->route('home')->with('status', 'Anda telah keluar.');
     }
 
-    /**
-     * Simpan halaman tujuan (?next=/path) agar setelah login/register
-     * user kembali ke halaman semula. Hanya path internal yang diterima.
-     */
-    private function rememberNext(Request $request): void
-    {
-        $next = $request->query('next');
-
-        if (is_string($next) && str_starts_with($next, '/') && ! str_starts_with($next, '//') && ! str_contains($next, '\\')) {
-            $request->session()->put('url.intended', url($next));
-        }
-    }
 }

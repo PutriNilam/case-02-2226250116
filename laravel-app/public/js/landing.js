@@ -2,6 +2,33 @@
     const $ = (s, r = document) => r.querySelector(s);
     const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
+    $$('[data-booking-success-close]').forEach(button => {
+        button.addEventListener('click', () => {
+            const notice = button.closest('.booking-success-panel');
+            if (notice) notice.remove();
+        });
+    });
+
+    $$('[data-booking-success-auto-dismiss]').forEach(notice => {
+        const approvedAt = Number(notice.dataset.bookingSuccessApprovedAt);
+        const remainingTime = approvedAt + 60 * 1000 - Date.now();
+
+        if (!Number.isFinite(approvedAt) || remainingTime <= 0) {
+            notice.remove();
+            return;
+        }
+
+        window.setTimeout(() => {
+            if (notice.isConnected) notice.remove();
+        }, remainingTime);
+    });
+
+    $$('[data-ticket-notice-auto-dismiss]').forEach(notice => {
+        window.setTimeout(() => {
+            if (notice.isConnected) notice.remove();
+        }, 60 * 1000);
+    });
+
     const store = {
         get(k) {
             try {
@@ -216,6 +243,40 @@
                 }
             });
 
+            /* VIDEO LATAR: hanya film utama yang diputar, sisanya dijeda / dilepas */
+            slides.forEach((slide, i) => {
+                /* Video dari file .mp4 */
+                const video = slide.querySelector('.hero-video');
+                if (video) {
+                    if (i === idx) {
+                        setVideoButton(slide, true);
+                        const playing = video.play();
+                        if (playing && playing.catch) {
+                            playing.catch(() => setVideoButton(slide, false));
+                        }
+                    } else {
+                        video.pause();
+                    }
+                }
+
+                /* Video dari YouTube */
+                const yt = slide.querySelector('.hero-yt iframe');
+                if (yt) {
+                    if (i === idx) {
+                        if (yt.dataset.on !== '1') {
+                            yt.dataset.on = '1';
+                            yt.src = yt.dataset.src;
+                        }
+                        setVideoButton(slide, true);
+                    } else if (yt.dataset.on === '1') {
+                        setVideoButton(slide, false);
+                        yt.dataset.on = '0';
+                        yt.classList.remove('ready');
+                        yt.src = 'about:blank';
+                    }
+                }
+            });
+
             /* UPDATE DOTS */
             const dots = $$('button', dotsWrap);
 
@@ -234,7 +295,7 @@
             slide.addEventListener('click', e => {
 
                 /* Ignore click on navigation and dots */
-                if (e.target.closest('.hero-nav, .hero-dots')) {
+                if (e.target.closest('.hero-nav, .hero-dots, .hero-video-toggle')) {
                     return;
                 }
 
@@ -261,6 +322,54 @@
                 go(i);
                 restart();
             });
+        });
+
+        function setVideoButton(slide, playing) {
+            const button = slide.querySelector('.hero-video-toggle');
+            if (!button) return;
+
+            button.textContent = playing ? 'Jeda video' : 'Putar video';
+            button.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        }
+
+        slides.forEach(slide => {
+            const video = slide.querySelector('.hero-video');
+            const button = slide.querySelector('.hero-video-toggle');
+
+            if (video) {
+                video.addEventListener('play', () => setVideoButton(slide, true));
+                video.addEventListener('pause', () => setVideoButton(slide, false));
+            }
+
+            if (button) {
+                button.addEventListener('click', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const playing = button.getAttribute('aria-pressed') === 'true';
+                    if (video) {
+                        if (playing) {
+                            video.pause();
+                        } else {
+                            const playRequest = video.play();
+                            if (playRequest && playRequest.catch) {
+                                playRequest.catch(() => setVideoButton(slide, false));
+                            }
+                        }
+                        return;
+                    }
+
+                    const yt = slide.querySelector('.hero-yt iframe');
+                    if (yt && yt.contentWindow && yt.dataset.on === '1') {
+                        yt.contentWindow.postMessage(JSON.stringify({
+                            event: 'command',
+                            func: playing ? 'pauseVideo' : 'playVideo',
+                            args: [],
+                        }), '*');
+                        setVideoButton(slide, !playing);
+                    }
+                });
+            }
         });
 
         /* =========================
@@ -321,7 +430,7 @@
         let dragged = false;
 
         slider.addEventListener('pointerdown', e => {
-            if (e.target.closest('.hero-nav, .hero-dots')) {
+            if (e.target.closest('.hero-nav, .hero-dots, .hero-video-toggle')) {
                 return;
             }
 
@@ -385,6 +494,13 @@
                 go(idx + 1);
                 restart();
             }
+        });
+
+        /* Munculkan video YouTube dengan halus setelah pemutar selesai dimuat */
+        $$('.hero-yt iframe').forEach(yt => {
+            yt.addEventListener('load', () => {
+                if (yt.dataset.on === '1') yt.classList.add('ready');
+            });
         });
 
         /* INITIALIZE */

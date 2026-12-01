@@ -149,12 +149,17 @@
 }
 
 .auth-alert {
+    position: relative;
     margin-bottom: 18px;
     padding: 12px 14px;
     border: 1px solid #f3b4b0;
     border-radius: 10px;
     background: #fff3f2;
     color: #9f2118;
+}
+
+.auth-alert.alert-dismissible {
+    padding-right: 48px;
 }
 
 .auth-alert p {

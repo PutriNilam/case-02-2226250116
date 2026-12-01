@@ -29,7 +29,10 @@
             @include('admin.partials.navigation', ['active' => 'bookings'])
 
             @if (session('status'))
-                <div class="admin-notice" role="status">{{ session('status') }}</div>
+                <div class="admin-notice alert-dismissible" role="status">
+                    {{ session('status') }}
+                    <button type="button" class="notice-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi">&times;</button>
+                </div>
             @endif
 
             <section class="admin-stats admin-stats-compact" aria-label="Ringkasan pemesanan">
@@ -83,7 +86,14 @@
                                                 <span class="user-name">{{ $booking->movie_title }}</span>
                                                 <small class="table-subtext">{{ $booking->show_date->format('d/m/Y') }} · {{ $booking->starts_at }}–{{ $booking->ends_at }}</small>
                                             </td>
-                                            <td data-label="Kursi"><span class="seat-code">{{ $booking->seat_number }}</span></td>
+                                            <td data-label="Kursi">
+                                                @forelse ($booking->items as $item)
+                                                    <span class="seat-code">{{ $item->seat_number }}</span>
+                                                    <small class="table-subtext">{{ $item->passenger_name }} · {{ $item->passenger_email }}</small>
+                                                @empty
+                                                    <span class="seat-code">{{ $booking->seat_number }}</span>
+                                                @endforelse
+                                            </td>
                                             <td data-label="Total">Rp {{ number_format($booking->amount, 0, ',', '.') }}</td>
                                             <td data-label="Diajukan">{{ $booking->created_at?->format('d/m/Y H:i') }}</td>
                                             <td data-label="Aksi" class="actions">

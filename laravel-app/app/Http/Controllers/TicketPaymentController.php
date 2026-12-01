@@ -23,6 +23,7 @@ class TicketPaymentController extends Controller
         }
 
         abort_unless($booking->status === TicketBooking::STATUS_AWAITING_PAYMENT, 409, 'Pemesanan ini belum dapat dibayar.');
+        $booking->load('items');
 
         return view('tickets.payment', [
             'booking' => $booking,

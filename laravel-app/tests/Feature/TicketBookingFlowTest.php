@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\TicketBooking;
+use App\Models\Movie;
+use App\Models\MovieSchedule;
+use App\Models\Studio;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -19,19 +22,22 @@ class TicketBookingFlowTest extends TestCase
         $user = User::factory()->create();
         $admin = User::factory()->admin()->create();
         $showDate = today()->addDay()->toDateString();
+        $schedule = $this->createSchedule('dune-part-three', $showDate);
 
         $this->actingAs($user)
-            ->get(route('tiket.pesan', ['slug' => 'bayang-di-kota-tua', 'date' => $showDate]))
+            ->get(route('tiket.pesan', ['slug' => 'dune-part-three', 'schedule_id' => $schedule->id]))
             ->assertOk()
             ->assertSee('A20')
-            ->assertSee('13:00–14:52');
+            ->assertSee('13:00–15:30');
 
-        $this->actingAs($user)->post(route('tiket.pesan.store', 'bayang-di-kota-tua'), [
-            'show_date' => $showDate,
-            'seat_number' => 'A1',
-        ])->assertRedirect(route('tiket.pemesanan.menunggu', TicketBooking::query()->latest('id')->first()));
+        $response = $this->actingAs($user)->post(route('tiket.pesan.store', 'dune-part-three'), [
+            'schedule_id' => $schedule->id,
+            'seat_numbers' => ['A1'],
+            'passengers' => ['A1' => ['name' => 'Penumpang Satu', 'email' => 'satu@example.com']],
+        ]);
 
         $booking = TicketBooking::query()->where('user_id', $user->id)->firstOrFail();
+        $response->assertRedirect(route('tiket.pemesanan.menunggu', $booking));
         $this->assertSame(TicketBooking::STATUS_PENDING_REVIEW, $booking->status);
 
         $this->actingAs($user)->get(route('tiket.pemesanan.menunggu', $booking))
@@ -67,7 +73,7 @@ class TicketBookingFlowTest extends TestCase
         $this->assertSame(TicketBooking::STATUS_PAID, $booking->fresh()->status);
 
         $this->actingAs($user)
-            ->get(route('tiket.pesan', ['slug' => 'bayang-di-kota-tua', 'date' => $showDate]))
+            ->get(route('tiket.pesan', ['slug' => 'dune-part-three', 'date' => $showDate]))
             ->assertSee('value="A1"', false)
             ->assertSee('class="seat-option seat-sold"', false);
     }
@@ -75,15 +81,17 @@ class TicketBookingFlowTest extends TestCase
     public function test_successful_ticket_request_shows_notification_instead_of_registration_alert(): void
     {
         $user = User::factory()->create();
+        $schedule = $this->createSchedule('dune-part-three', today()->addDay()->toDateString());
 
-        $this->actingAs($user)
-            ->post(route('tiket.pesan.store', 'bayang-di-kota-tua'), [
-                'show_date' => today()->addDay()->toDateString(),
-                'seat_number' => 'A1',
-            ])
-            ->assertRedirect(route('tiket.pemesanan.menunggu', TicketBooking::query()->latest('id')->first()));
+        $response = $this->actingAs($user)
+            ->post(route('tiket.pesan.store', 'dune-part-three'), [
+                'schedule_id' => $schedule->id,
+                'seat_numbers' => ['A1'],
+                'passengers' => ['A1' => ['name' => 'Penumpang Satu', 'email' => 'satu@example.com']],
+            ]);
 
         $booking = TicketBooking::query()->where('user_id', $user->id)->firstOrFail();
+        $response->assertRedirect(route('tiket.pemesanan.menunggu', $booking));
 
         $this->actingAs($user->fresh())
             ->get(route('tiket.pemesanan.menunggu', $booking))
@@ -121,6 +129,7 @@ class TicketBookingFlowTest extends TestCase
             'movie_title' => 'Pembayaran Terkirim',
             'status' => TicketBooking::STATUS_PAYMENT_PENDING,
             'payment_submitted_at' => now(),
+            'booking_approved_at' => now(),
         ]);
 
         $this->actingAs($user)
@@ -194,5 +203,23 @@ class TicketBookingFlowTest extends TestCase
 
         $this->assertSame(TicketBooking::STATUS_EXPIRED, $booking->fresh()->status);
         $this->assertDatabaseMissing('ticket_seat_holds', ['ticket_booking_id' => $booking->id]);
+    }
+
+    private function createSchedule(string $slug, string $showDate): MovieSchedule
+    {
+        $movie = Movie::query()->where('slug', $slug)->firstOrFail();
+        $studio = Studio::query()->firstOrFail();
+        $startsAt = '13:00';
+        $endsAt = \Illuminate\Support\Carbon::createFromFormat('Y-m-d H:i', "{$showDate} {$startsAt}")
+            ->addMinutes($movie->duration_minutes)
+            ->format('H:i');
+
+        return MovieSchedule::query()->create([
+            'movie_id' => $movie->id,
+            'studio_id' => $studio->id,
+            'show_date' => $showDate,
+            'starts_at' => $startsAt,
+            'ends_at' => $endsAt,
+        ]);
     }
 }

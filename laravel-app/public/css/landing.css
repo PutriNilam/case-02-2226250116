@@ -113,6 +113,55 @@ button {
     border-radius: 10px;
 }
 
+.booking-alert {
+    position: fixed;
+    z-index: 1100;
+    top: 20px;
+    right: 20px;
+    width: min(440px, calc(100vw - 40px));
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--deep);
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: 0 16px 48px rgba(3, 4, 94, .22);
+}
+
+.booking-alert strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--navy);
+    font-size: 17px;
+}
+
+.booking-alert-close {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    color: var(--muted);
+    font-size: 24px;
+    line-height: 1;
+}
+
+.booking-alert-close:hover {
+    color: var(--navy);
+}
+
+.booking-alert p {
+    margin-bottom: 12px;
+    color: var(--muted);
+}
+
+.booking-alert .btn {
+    font-size: 14px;
+}
+
+.booking-alert-link {
+    color: var(--deep);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
 .navbar .btn-primary,
 .hero .btn-primary {
     background: var(--ice);
@@ -279,6 +328,7 @@ button {
 }
 
 .auth-status {
+    position: relative;
     width: fit-content;
     max-width: calc(100% - 32px);
     margin: 16px auto;
@@ -287,6 +337,56 @@ button {
     border-radius: 8px;
     background: var(--ice-soft);
     color: var(--navy);
+}
+
+.auth-status.alert-dismissible {
+    padding-right: 48px;
+}
+
+.notice-close {
+    position: absolute;
+    top: 7px;
+    right: 10px;
+    border: 0;
+    padding: 2px 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.notice-close:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.auth-success-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.auth-success-notice[hidden] {
+    display: none;
+}
+
+.auth-success-close {
+    flex: 0 0 auto;
+    border: 0;
+    padding: 0 4px;
+    background: none;
+    color: var(--navy);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.auth-success-close:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 3px;
 }
 
 .icon-btn {
@@ -701,6 +801,7 @@ h2 {
 }
 
 .card {
+    position: relative;
     background: var(--white);
     border: 1px solid var(--line);
     border-radius: var(--radius);
@@ -822,6 +923,160 @@ h2 {
 
 .card-body .btn {
     margin-top: auto;
+}
+
+.movie-card-hitarea {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+}
+
+.movie-card-hitarea:focus-visible {
+    outline: 4px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.card-body a.movie-card-detail {
+    position: relative;
+    z-index: 3;
+    margin-top: auto;
+}
+
+.card-body a.movie-card-booking {
+    position: relative;
+    z-index: 3;
+    margin-top: 8px;
+}
+
+.movie-card-action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    color: var(--deep);
+    font-weight: 800;
+}
+
+.hero-poster {
+    display: block;
+    color: inherit;
+}
+
+.movie-detail-page {
+    min-height: 75vh;
+    padding: clamp(24px, 5vw, 56px) 20px;
+    background: linear-gradient(180deg, var(--ice-soft), var(--white));
+}
+
+.movie-detail-wrap {
+    width: min(1120px, 100%);
+    margin: 0 auto;
+}
+
+.movie-detail-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(24px, 5vw, 52px);
+    align-items: center;
+    padding: clamp(20px, 4vw, 44px);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.movie-detail-media {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--black);
+}
+
+.movie-detail-trailer {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background: var(--black);
+}
+
+.movie-detail-trailer iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.movie-detail-poster {
+    display: block;
+    width: 100%;
+    max-height: 680px;
+    object-fit: cover;
+    aspect-ratio: 2 / 3;
+}
+
+.movie-detail-content h1 {
+    margin: 10px 0 14px;
+    color: var(--navy);
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.12;
+}
+
+.movie-detail-status {
+    color: #168aad;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.6px;
+}
+
+.movie-detail-synopsis {
+    color: var(--muted);
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+.movie-detail-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 24px 0;
+}
+
+.movie-detail-facts div {
+    padding: 12px;
+    border-radius: 10px;
+    background: #f4f9fb;
+}
+
+.movie-detail-facts dt {
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.movie-detail-facts dd {
+    color: var(--navy);
+    font-weight: 800;
+}
+
+@media (max-width: 760px) {
+    .movie-detail-card {
+        grid-template-columns: 1fr;
+    }
+
+    .movie-detail-poster {
+        max-height: 520px;
+    }
+}
+
+@media (max-width: 420px) {
+    .movie-detail-facts {
+        grid-template-columns: 1fr;
+    }
 }
 
 .empty {
@@ -2161,4 +2416,78 @@ body {
 @keyframes loginAlertPop {
     from { transform: scale(.92); opacity: 0; }
     to   { transform: scale(1);   opacity: 1; }
+}
+/* ---------- VIDEO LATAR HERO ---------- */
+.hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Lapisan gelap tipis supaya teks tetap terbaca di atas video */
+.hero-slide.has-video::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .72) 0%, rgba(0, 0, 0, .38) 55%, rgba(0, 0, 0, .2) 100%);
+    pointer-events: none;
+}
+
+.hero-slide.has-video .hero-poster {
+    z-index: 2;
+}
+
+.hero-video-toggle {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 4;
+    padding: 9px 14px;
+    border: 1px solid rgba(255,255,255,.65);
+    border-radius: 999px;
+    background: rgba(0,0,0,.65);
+    color: var(--white);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.hero-video-toggle:hover,
+.hero-video-toggle:focus-visible {
+    background: var(--navy);
+}
+
+.hero-slide:not(.active) .hero-video-toggle {
+    display: none;
+}
+
+/* Video YouTube sebagai latar (meniru object-fit: cover untuk iframe 16:9) */
+.hero-yt {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.hero-yt iframe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 1110px);
+    aspect-ratio: 16 / 9;
+    height: auto;
+    border: 0;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity .8s ease;
+}
+
+.hero-yt iframe.ready {
+    opacity: 1;
 }

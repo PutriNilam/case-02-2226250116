@@ -42,7 +42,10 @@
             @include('admin.partials.navigation', ['active' => 'registrations'])
 
             @if (session('status'))
-                <div class="admin-notice" role="status">{{ session('status') }}</div>
+                <div class="admin-notice alert-dismissible" role="status">
+                    {{ session('status') }}
+                    <button type="button" class="notice-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi">&times;</button>
+                </div>
             @endif
 
             <section class="admin-stats" aria-label="Ringkasan pendaftaran">

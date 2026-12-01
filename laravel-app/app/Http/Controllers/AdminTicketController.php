@@ -18,7 +18,7 @@ class AdminTicketController extends Controller
 
         return view('admin.bookings', [
             'bookings' => TicketBooking::query()
-                ->with('user')
+                ->with(['user', 'items'])
                 ->where('status', TicketBooking::STATUS_PENDING_REVIEW)
                 ->latest()
                 ->paginate(20),
@@ -31,20 +31,24 @@ class AdminTicketController extends Controller
     public function approveBooking(TicketBooking $booking, TicketBookingService $bookingService): RedirectResponse
     {
         $approved = $bookingService->approveBooking($booking);
+        $booking->load('items');
+        $seats = $booking->items->pluck('seat_number')->join(', ') ?: $booking->seat_number;
 
         return back()->with(
             'status',
             $approved
-                ? "Pemesanan kursi {$booking->seat_number} disetujui. User memiliki 15 menit untuk membayar."
-                : "Pemesanan {$booking->seat_number} ditolak karena kursi sudah dipesan.",
+                ? "Pemesanan kursi {$seats} disetujui. User memiliki 15 menit untuk membayar."
+                : "Pemesanan kursi {$seats} ditolak karena kursi sudah dipesan.",
         );
     }
 
     public function rejectBooking(TicketBooking $booking, TicketBookingService $bookingService): RedirectResponse
     {
         $bookingService->rejectBooking($booking);
+        $booking->load('items');
+        $seats = $booking->items->pluck('seat_number')->join(', ') ?: $booking->seat_number;
 
-        return back()->with('status', "Pemesanan {$booking->seat_number} ditolak.");
+        return back()->with('status', "Pemesanan {$seats} ditolak.");
     }
 
     public function payments(TicketBookingService $bookingService): View
@@ -53,7 +57,7 @@ class AdminTicketController extends Controller
 
         return view('admin.payments', [
             'bookings' => TicketBooking::query()
-                ->with('user')
+                ->with(['user', 'items'])
                 ->where('status', TicketBooking::STATUS_PAYMENT_PENDING)
                 ->latest('payment_submitted_at')
                 ->paginate(20),
@@ -75,14 +79,18 @@ class AdminTicketController extends Controller
     public function approvePayment(TicketBooking $booking, TicketBookingService $bookingService): RedirectResponse
     {
         $bookingService->approvePayment($booking);
+        $booking->load('items');
+        $seats = $booking->items->pluck('seat_number')->join(', ') ?: $booking->seat_number;
 
-        return back()->with('status', "Pembayaran {$booking->movie_title} untuk kursi {$booking->seat_number} disetujui.");
+        return back()->with('status', "Pembayaran {$booking->movie_title} untuk kursi {$seats} disetujui.");
     }
 
     public function rejectPayment(TicketBooking $booking, TicketBookingService $bookingService): RedirectResponse
     {
         $bookingService->rejectPayment($booking);
+        $booking->load('items');
+        $seats = $booking->items->pluck('seat_number')->join(', ') ?: $booking->seat_number;
 
-        return back()->with('status', "Pembayaran {$booking->movie_title} ditolak dan kursi dilepas.");
+        return back()->with('status', "Pembayaran {$booking->movie_title} untuk kursi {$seats} ditolak dan kursi dilepas.");
     }
 }

@@ -2,52 +2,68 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Movie;
+use App\Models\MovieSchedule;
 use App\Models\TicketBooking;
 use App\Models\TicketSeatHold;
 use App\Services\TicketBookingService;
-use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class TicketBookingController extends Controller
 {
     public function create(Request $request, string $slug, TicketBookingService $bookingService): View
     {
-        $movie = $this->movies()->get($slug);
-        abort_unless($movie, 404, 'Film tidak ditemukan.');
+        $movie = Movie::query()->where('slug', $slug)->where('status', '!=', 'hidden')->firstOrFail();
+        $bookingService->expireDueHolds();
 
-        [$firstDate, $lastDate] = $this->scheduleWindow();
+        $schedules = MovieSchedule::query()
+            ->with('studio')
+            ->where('movie_id', $movie->id)
+            ->whereHas('studio', fn ($query) => $query->where('is_active', true))
+            ->where(function ($query): void {
+                $query->whereDate('show_date', '>', today()->toDateString())
+                    ->orWhere(function ($todayQuery): void {
+                        $todayQuery->whereDate('show_date', today()->toDateString())
+                            ->where('starts_at', '>', now()->format('H:i'));
+                    });
+            })
+            ->orderBy('show_date')
+            ->orderBy('starts_at')
+            ->get();
+
         $validated = $request->validate([
-            'date' => ['sometimes', 'date', 'after_or_equal:'.$firstDate, 'before_or_equal:'.$lastDate],
+            'schedule_id' => ['sometimes', 'integer', Rule::in($schedules->pluck('id')->all())],
         ]);
-        $showDate = $validated['date'] ?? $firstDate;
+        $schedule = isset($validated['schedule_id'])
+            ? $schedules->firstWhere('id', (int) $validated['schedule_id'])
+            : $schedules->first();
 
-        $bookingService->expireDueHolds($slug, $showDate);
-
-        $paidSeats = TicketSeatHold::query()
-            ->where('movie_slug', $slug)
-            ->whereDate('show_date', $showDate)
-            ->whereHas('booking', fn ($query) => $query->where('status', TicketBooking::STATUS_PAID))
-            ->pluck('seat_number')
-            ->all();
-
-        $startTime = Carbon::createFromFormat('H:i', config('movies.showtime'));
-        $endTime = $startTime->copy()->addMinutes($movie['duration_minutes']);
-        $dates = collect(range(0, (int) config('movies.booking_days_ahead') - 1))
-            ->map(fn (int $offset) => Carbon::parse($firstDate)->addDays($offset));
+        if ($schedule) {
+            $schedule->load(['studio.seats' => fn ($query) => $query->where('is_active', true)->orderBy('seat_number')]);
+            $heldSeatIds = TicketSeatHold::query()
+                ->where('schedule_id', $schedule->id)
+                ->whereHas('booking', fn ($query) => $query->whereIn('status', [
+                    TicketBooking::STATUS_AWAITING_PAYMENT,
+                    TicketBooking::STATUS_PAYMENT_PENDING,
+                    TicketBooking::STATUS_PAID,
+                ]))
+                ->pluck('studio_seat_id')
+                ->all();
+            $unavailableSeatIds = array_fill_keys($heldSeatIds, true);
+        } else {
+            $unavailableSeatIds = [];
+        }
 
         return view('tickets.create', [
             'movie' => $movie,
             'cities' => config('locations.cities'),
-            'showDate' => $showDate,
-            'dates' => $dates,
-            'startTime' => $startTime->format('H:i'),
-            'endTime' => $endTime->format('H:i'),
-            'seatCount' => (int) config('movies.seat_count'),
-            'availableSeatCount' => (int) config('movies.seat_count') - count($paidSeats),
-            'paidSeats' => $paidSeats,
+            'schedules' => $schedules,
+            'schedule' => $schedule,
+            'unavailableSeatIds' => $unavailableSeatIds,
         ]);
     }
 
@@ -55,38 +71,60 @@ class TicketBookingController extends Controller
     {
         abort_if($request->user()->isAdmin(), 403, 'Akun admin tidak dapat memesan tiket.');
 
-        $movie = $this->movies()->get($slug);
-        abort_unless($movie, 404, 'Film tidak ditemukan.');
-
-        [$firstDate, $lastDate] = $this->scheduleWindow();
+        $movie = Movie::query()->where('slug', $slug)->where('status', '!=', 'hidden')->firstOrFail();
         $validated = $request->validate([
-            'show_date' => ['required', 'date', 'after_or_equal:'.$firstDate, 'before_or_equal:'.$lastDate],
-            'seat_number' => ['required', Rule::in($this->seatNumbers())],
+            'schedule_id' => ['required', 'integer', 'exists:movie_schedules,id'],
+            'seat_numbers' => ['required', 'array', 'min:1', 'max:10'],
+            'seat_numbers.*' => ['required', 'string', 'max:8', 'distinct'],
+            'passengers' => ['required', 'array'],
+            'passengers.*.name' => ['required', 'string', 'max:255'],
+            'passengers.*.email' => ['required', 'email', 'max:255'],
+        ], [
+            'seat_numbers.required' => 'Pilih setidaknya satu kursi.',
+            'seat_numbers.max' => 'Maksimal 10 kursi dalam satu pesanan.',
+            'seat_numbers.*.distinct' => 'Kursi tidak boleh dipilih lebih dari satu kali.',
+            'passengers.*.name.required' => 'Nama penumpang harus diisi untuk setiap kursi.',
+            'passengers.*.email.required' => 'Email penumpang harus diisi untuk setiap kursi.',
+            'passengers.*.email.email' => 'Masukkan email penumpang yang valid.',
         ]);
 
-        $bookingService->expireDueHolds($slug, $validated['show_date']);
+        $schedule = MovieSchedule::query()
+            ->with('studio')
+            ->where('movie_id', $movie->id)
+            ->whereHas('studio', fn ($query) => $query->where('is_active', true))
+            ->findOrFail($validated['schedule_id']);
 
-        $paidSeat = TicketSeatHold::query()
-            ->where('movie_slug', $slug)
-            ->whereDate('show_date', $validated['show_date'])
-            ->where('seat_number', $validated['seat_number'])
-            ->whereHas('booking', fn ($query) => $query->where('status', TicketBooking::STATUS_PAID))
-            ->exists();
-        abort_if($paidSeat, 409, 'Kursi ini sudah terjual.');
+        if ($schedule->show_date->lt(today()) || ($schedule->show_date->isToday() && $schedule->starts_at <= now()->format('H:i'))) {
+            throw ValidationException::withMessages([
+                'schedule_id' => 'Jadwal ini sudah dimulai. Pilih jadwal lain.',
+            ]);
+        }
 
-        $startTime = Carbon::createFromFormat('H:i', config('movies.showtime'));
-        $endTime = $startTime->copy()->addMinutes($movie['duration_minutes']);
+        $seatNumbers = array_values(array_unique($validated['seat_numbers']));
+        $passengers = $validated['passengers'];
+        $passengerSeatNumbers = array_keys($passengers);
+        sort($seatNumbers);
+        sort($passengerSeatNumbers);
 
-        $booking = $request->user()->ticketBookings()->create([
-            'movie_slug' => $slug,
-            'movie_title' => $movie['title'],
-            'show_date' => $validated['show_date'],
-            'starts_at' => $startTime->format('H:i'),
-            'ends_at' => $endTime->format('H:i'),
-            'seat_number' => $validated['seat_number'],
-            'amount' => $movie['price'],
-            'status' => TicketBooking::STATUS_PENDING_REVIEW,
-        ]);
+        if ($seatNumbers !== $passengerSeatNumbers) {
+            throw ValidationException::withMessages([
+                'passengers' => 'Isi nama dan email penumpang untuk setiap kursi yang dipilih.',
+            ]);
+        }
+
+        foreach ($passengers as &$passenger) {
+            $passenger['name'] = trim($passenger['name']);
+            $passenger['email'] = trim($passenger['email']);
+        }
+        unset($passenger);
+
+        $bookingService->expireDueHolds($movie->slug, $schedule->show_date->toDateString());
+        $booking = $bookingService->createBooking(
+            $request->user(),
+            $movie,
+            $schedule,
+            array_intersect_key($passengers, array_flip($validated['seat_numbers'])),
+        );
 
         return redirect()->route('tiket.pemesanan.menunggu', $booking);
     }
@@ -99,38 +137,11 @@ class TicketBookingController extends Controller
             return redirect()->route('akun.status');
         }
 
+        $booking->load('items');
+
         return view('tickets.pending', [
             'booking' => $booking,
             'cities' => config('locations.cities'),
         ]);
-    }
-
-    private function movies(): \Illuminate\Support\Collection
-    {
-        return collect(config('movies.now_showing'))
-            ->merge(config('movies.coming_soon'))
-            ->merge(config('movies.hero_only'))
-            ->keyBy('slug');
-    }
-
-    private function seatNumbers(): array
-    {
-        return collect(range(1, (int) config('movies.seat_count')))
-            ->map(fn (int $number) => 'A'.$number)
-            ->all();
-    }
-
-    private function scheduleWindow(): array
-    {
-        $firstDate = today();
-        $showStart = $firstDate->copy()->setTimeFromTimeString(config('movies.showtime'));
-
-        if (now()->greaterThanOrEqualTo($showStart)) {
-            $firstDate->addDay();
-        }
-
-        $lastDate = $firstDate->copy()->addDays((int) config('movies.booking_days_ahead') - 1);
-
-        return [$firstDate->toDateString(), $lastDate->toDateString()];
     }
 }

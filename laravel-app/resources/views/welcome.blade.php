@@ -17,6 +17,7 @@
 
 {{-- ===================== SEARCH OVERLAY ===================== --}}
 @include('landing.partials.search-overlay')
+@include('landing.partials.ticket-booking-alert')
 
 <main>
 
@@ -28,13 +29,54 @@
         @foreach ($hero as $i => $h)
             @php
                 $soon = $h['status'] === 'soon';
+
+                // Video latar (opsional). Prioritas: link YouTube -> file public/videos/hero/{slug}.mp4
+                $yt = trim((string) ($h['youtube'] ?? ''));
+                $ytId = null;
+                if ($yt !== '' && preg_match('~(?:youtu\.be/|[?&]v=|/embed/|/shorts/)([A-Za-z0-9_-]{11})|^([A-Za-z0-9_-]{11})$~', $yt, $m)) {
+                    $ytId = ($m[1] ?? '') !== '' ? $m[1] : ($m[2] ?? null);
+                }
+
+                $videoPath = 'videos/hero/'.$h['slug'].'.mp4';
+                $hasFile = ! $ytId && file_exists(public_path($videoPath));
+                $hasVideo = $ytId || $hasFile;
             @endphp
 
             <article
-                class="hero-slide {{ $i === 0 ? 'active' : '' }}"
+                class="hero-slide {{ $i === 0 ? 'active' : '' }} {{ $hasVideo ? 'has-video' : '' }}"
                 style="--c1: {{ $h['c1'] }}; --c2: {{ $h['c2'] }}"
                 data-slide="{{ $i }}"
             >
+
+                @if ($ytId)
+                    {{-- Video YouTube: hanya dimuat saat slide ini jadi film utama (diatur di landing.js) --}}
+                    <div class="hero-yt" aria-hidden="true">
+                        <iframe
+                            data-src="https://www.youtube-nocookie.com/embed/{{ $ytId }}?autoplay=1&mute=1&controls=0&loop=1&playlist={{ $ytId }}&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1"
+                            title="Video latar {{ $h['title'] }}"
+                            allow="autoplay; encrypted-media"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            tabindex="-1"
+                        ></iframe>
+                    </div>
+                @elseif ($hasFile)
+                    <video
+                        class="hero-video"
+                        src="{{ asset($videoPath) }}#t=0.1"
+                        muted
+                        loop
+                        playsinline
+                        preload="metadata"
+                        aria-hidden="true"
+                        tabindex="-1"
+                    ></video>
+                @endif
+
+                @if ($hasVideo)
+                    <button class="hero-video-toggle" type="button" aria-pressed="true">
+                        Jeda video
+                    </button>
+                @endif
 
                 <div class="hero-text">
                     <div class="pill-row">
@@ -58,9 +100,9 @@
                     </a>
                 </div>
 
-                <div class="hero-poster">
+                <a class="hero-poster" href="{{ route('film.detail', $h['slug']) }}" aria-label="Lihat detail {{ $h['title'] }}">
                     @include('landing.poster', ['m' => $h])
-                </div>
+                </a>
 
             </article>
         @endforeach
@@ -119,12 +161,14 @@
                         <p class="meta">{{ $m['genre'] }} &middot; {{ $m['age'] }}</p>
                         <p class="release">Tayang {{ $m['release'] }}</p>
                         <p class="price">Mulai Rp {{ number_format($m['price'], 0, ',', '.') }}</p>
-
-                        <a href="{{ route('tiket.pesan', $m['slug']) }}" class="btn btn-primary btn-block">
-                            Beli Tiket Presale
+                        <a class="btn btn-primary movie-card-detail" href="{{ route('film.detail', $m['slug']) }}">
+                            Detail Film
+                        </a>
+                        <a class="btn btn-primary movie-card-booking" href="{{ route('tiket.pesan', $m['slug']) }}">
+                            Pesan Tiket
                         </a>
                     </div>
-
+                    <a class="movie-card-hitarea" href="{{ route('film.detail', $m['slug']) }}" aria-label="Lihat detail {{ $m['title'] }}"></a>
                 </article>
             @endforeach
         </div>
@@ -177,12 +221,14 @@
                         <h3>{{ $m['title'] }}</h3>
                         <p class="meta">{{ $m['genre'] }} &middot; {{ $m['duration'] }}</p>
                         <p class="price">Mulai Rp {{ number_format($m['price'], 0, ',', '.') }}</p>
-
-                        <a href="{{ route('tiket.pesan', $m['slug']) }}" class="btn btn-primary btn-block">
+                        <a class="btn btn-primary movie-card-detail" href="{{ route('film.detail', $m['slug']) }}">
+                            Detail Film
+                        </a>
+                        <a class="btn btn-primary movie-card-booking" href="{{ route('tiket.pesan', $m['slug']) }}">
                             Pesan Tiket
                         </a>
                     </div>
-
+                    <a class="movie-card-hitarea" href="{{ route('film.detail', $m['slug']) }}" aria-label="Lihat detail {{ $m['title'] }}"></a>
                 </article>
             @endforeach
         </div>
@@ -234,10 +280,12 @@
             <h2>Pengumuman</h2>
 
             <ul class="announce">
-                @foreach ($announcements as $a)
+                @foreach ($announcements as $announcement)
                     <li>
-                        <time>{{ $a['date'] }}</time>
-                        <span>{{ $a['text'] }}</span>
+                        <time datetime="{{ $announcement->announcement_date->toDateString() }}">
+                            {{ $announcement->announcement_date->format('d M Y') }}
+                        </time>
+                        <span>{{ $announcement->message }}</span>
                     </li>
                 @endforeach
             </ul>
@@ -322,7 +370,6 @@
 
 {{-- Alert hasil verifikasi pendaftaran (muncul sekali setelah admin menyetujui/menolak) --}}
 @include('landing.partials.registration-alert')
-@include('landing.partials.ticket-booking-alert')
 
 <script>
     window.MOVIES = @json($searchIndex);

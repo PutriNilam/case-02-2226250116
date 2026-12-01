@@ -87,5 +87,16 @@
 </header>
 
 @if (session('status'))
-    <div class="auth-status container" role="status">{{ session('status') }}</div>
+    <div class="auth-status container alert-dismissible" role="status">
+        {{ session('status') }}
+        <button type="button" class="notice-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi">&times;</button>
+    </div>
 @endif
+
+@if (session('auth_success'))
+    <div class="auth-status auth-success-notice container" role="status">
+        <span>{{ session('auth_success') }}</span>
+        <button type="button" class="auth-success-close" data-auth-success-close aria-label="Tutup pemberitahuan">&times;</button>
+    </div>
+@endif
+<script src="{{ asset('js/auth-success-notice.js') }}" defer></script>

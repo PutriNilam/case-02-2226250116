@@ -30,7 +30,8 @@
                 </div>
 
                 @if ($errors->any())
-                    <div class="auth-alert">
+                    <div class="auth-alert alert-dismissible" role="alert">
+                        <button type="button" class="notice-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi">&times;</button>
                         <strong>Login gagal.</strong>
                         <p>Periksa kembali email dan kata sandi kamu.</p>
                     </div>

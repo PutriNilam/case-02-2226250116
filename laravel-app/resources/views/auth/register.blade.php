@@ -30,7 +30,8 @@
                 </div>
 
                 @if ($errors->any())
-                    <div class="auth-alert">
+                    <div class="auth-alert alert-dismissible" role="alert">
+                        <button type="button" class="notice-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi">&times;</button>
                         <strong>Registrasi belum berhasil.</strong>
                         <p>Periksa kembali data yang kamu masukkan.</p>
                     </div>
@@ -112,6 +113,7 @@
                         @error('password_confirmation')
                             <p class="field-error">{{ $message }}</p>
                         @enderror
+                        <p class="field-error" id="passwordMatchMessage" aria-live="polite" hidden>Password do not match</p>
                     </div>
 
                     <button class="auth-submit" type="submit">
@@ -201,6 +203,7 @@
     <script>
         window.MOVIES = [];
     </script>
+    <script src="{{ asset('js/register-password-match.js') }}" defer></script>
     <script src="{{ asset('js/landing.js') }}"></script>
 
 </body>

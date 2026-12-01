@@ -15,6 +15,8 @@
     <main class="ticket-flow-main">
         <div class="ticket-flow-wrap booking-pending-wrap">
             <section id="ticketBookingAlert" class="ticket-panel booking-pending-panel" role="status">
+                <button type="button" class="booking-pending-close" onclick="this.parentElement.remove()"
+                        aria-label="Tutup notifikasi">&times;</button>
                 <span class="badge badge-pending">Menunggu persetujuan admin</span>
                 <h1>Pesanan Sedang Menunggu Persetujuan</h1>
                 <p class="booking-pending-message">
@@ -32,7 +34,17 @@
                     </div>
                     <div>
                         <dt>Kursi</dt>
-                        <dd>{{ $booking->seat_number }}</dd>
+                        <dd>{{ $booking->items->pluck('seat_number')->join(', ') ?: $booking->seat_number }}</dd>
+                    </div>
+                    @if ($booking->items->isNotEmpty())
+                        <div>
+                            <dt>Penumpang</dt>
+                            <dd>{{ $booking->items->pluck('passenger_name')->join(', ') }}</dd>
+                        </div>
+                    @endif
+                    <div>
+                        <dt>Total</dt>
+                        <dd>Rp {{ number_format($booking->amount, 0, ',', '.') }}</dd>
                     </div>
                 </dl>
 

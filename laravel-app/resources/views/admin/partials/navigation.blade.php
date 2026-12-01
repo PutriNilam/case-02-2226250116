@@ -14,4 +14,24 @@
        @if ($active === 'payments') aria-current="page" @endif>
         Verifikasi pembayaran
     </a>
+    <a href="{{ route('admin.pengumuman.index') }}"
+       class="{{ $active === 'announcements' ? 'active' : '' }}"
+       @if ($active === 'announcements') aria-current="page" @endif>
+        Pengumuman
+    </a>
+    <a href="{{ route('admin.films.index') }}"
+       class="{{ $active === 'films' ? 'active' : '' }}"
+       @if ($active === 'films') aria-current="page" @endif>
+        Film
+    </a>
+    <a href="{{ route('admin.studios.index') }}"
+       class="{{ $active === 'studios' ? 'active' : '' }}"
+       @if ($active === 'studios') aria-current="page" @endif>
+        Studio &amp; kursi
+    </a>
+    <a href="{{ route('admin.schedules.index') }}"
+       class="{{ $active === 'schedules' ? 'active' : '' }}"
+       @if ($active === 'schedules') aria-current="page" @endif>
+        Jadwal
+    </a>
 </nav>

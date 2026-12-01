@@ -2,14 +2,20 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminRegistrationController;
+use App\Http\Controllers\AdminAnnouncementController;
+use App\Http\Controllers\AdminMovieController;
+use App\Http\Controllers\AdminScheduleController;
+use App\Http\Controllers\AdminStudioController;
 use App\Http\Controllers\AdminTicketController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\MovieDetailController;
 use App\Http\Controllers\TicketBookingController;
 use App\Http\Controllers\TicketPaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
+Route::get('/film/{slug}', [MovieDetailController::class, 'show'])->name('film.detail');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -46,6 +52,13 @@ Route::middleware('auth')->group(function () {
 
 // Khusus admin: verifikasi pendaftaran akun
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('films', AdminMovieController::class)->except(['show'])->parameters(['films' => 'film']);
+    Route::resource('studios', AdminStudioController::class)->except(['show']);
+    Route::resource('schedules', AdminScheduleController::class)->except(['show']);
+    Route::resource('pengumuman', AdminAnnouncementController::class)
+        ->except(['show'])
+        ->parameters(['pengumuman' => 'announcement']);
+
     Route::get('/pendaftaran', [AdminRegistrationController::class, 'index'])->name('registrations');
     Route::patch('/pendaftaran/{user}/setujui', [AdminRegistrationController::class, 'approve'])->name('registrations.approve');
     Route::patch('/pendaftaran/{user}/tolak', [AdminRegistrationController::class, 'reject'])->name('registrations.reject');

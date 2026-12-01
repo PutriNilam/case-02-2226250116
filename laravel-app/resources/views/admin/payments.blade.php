@@ -29,7 +29,10 @@
             @include('admin.partials.navigation', ['active' => 'payments'])
 
             @if (session('status'))
-                <div class="admin-notice" role="status">{{ session('status') }}</div>
+                <div class="admin-notice alert-dismissible" role="status">
+                    {{ session('status') }}
+                    <button type="button" class="notice-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi">&times;</button>
+                </div>
             @endif
 
             <section class="admin-records">
@@ -66,8 +69,11 @@
                                                 <small class="table-subtext">{{ $booking->user->email }}</small>
                                             </td>
                                             <td data-label="Detail tiket">
-                                                <span class="user-name">{{ $booking->movie_title }} · {{ $booking->seat_number }}</span>
+                                                <span class="user-name">{{ $booking->movie_title }} · {{ $booking->items->pluck('seat_number')->join(', ') ?: $booking->seat_number }}</span>
                                                 <small class="table-subtext">{{ $booking->show_date->format('d/m/Y') }} · {{ $booking->starts_at }}–{{ $booking->ends_at }}</small>
+                                                @foreach ($booking->items as $item)
+                                                    <small class="table-subtext">{{ $item->seat_number }}: {{ $item->passenger_name }} · {{ $item->passenger_email }}</small>
+                                                @endforeach
                                             </td>
                                             <td data-label="Total">Rp {{ number_format($booking->amount, 0, ',', '.') }}</td>
                                             <td data-label="Bukti transfer">

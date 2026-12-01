@@ -21,7 +21,7 @@
                     <div>
                         <span class="auth-eyebrow">PEMBAYARAN TIKET</span>
                         <h1>{{ $booking->movie_title }}</h1>
-                        <p>{{ $booking->show_date->format('d/m/Y') }} · {{ $booking->starts_at }}–{{ $booking->ends_at }} · Kursi {{ $booking->seat_number }}</p>
+                        <p>{{ $booking->show_date->format('d/m/Y') }} · {{ $booking->starts_at }}–{{ $booking->ends_at }} · Kursi {{ $booking->items->pluck('seat_number')->join(', ') ?: $booking->seat_number }}</p>
                     </div>
                     <div class="ticket-price">
                         <span>Total pembayaran</span>
@@ -30,7 +30,8 @@
                 </header>
 
                 @if ($errors->any())
-                    <div class="auth-alert" role="alert">
+                    <div class="auth-alert alert-dismissible" role="alert">
+                        <button type="button" class="notice-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi">&times;</button>
                         <strong>Bukti pembayaran belum terkirim.</strong>
                         <p>{{ $errors->first() }}</p>
                     </div>

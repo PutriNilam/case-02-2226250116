@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class TicketBooking extends Model
@@ -21,6 +22,7 @@ class TicketBooking extends Model
 
     protected $fillable = [
         'user_id',
+        'schedule_id',
         'movie_slug',
         'movie_title',
         'show_date',
@@ -32,6 +34,8 @@ class TicketBooking extends Model
         'payment_proof_path',
         'payment_submitted_at',
         'payment_expires_at',
+        'booking_approved_at',
+        'schedule_changed_at',
         'user_notified_at',
         'admin_note',
     ];
@@ -42,6 +46,8 @@ class TicketBooking extends Model
             'show_date' => 'date',
             'payment_submitted_at' => 'datetime',
             'payment_expires_at' => 'datetime',
+            'booking_approved_at' => 'datetime',
+            'schedule_changed_at' => 'datetime',
             'user_notified_at' => 'datetime',
         ];
     }
@@ -54,5 +60,20 @@ class TicketBooking extends Model
     public function seatHold(): HasOne
     {
         return $this->hasOne(TicketSeatHold::class, 'ticket_booking_id');
+    }
+
+    public function seatHolds(): HasMany
+    {
+        return $this->hasMany(TicketSeatHold::class, 'ticket_booking_id');
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(TicketBookingItem::class, 'ticket_booking_id');
+    }
+
+    public function schedule(): BelongsTo
+    {
+        return $this->belongsTo(MovieSchedule::class, 'schedule_id');
     }
 }

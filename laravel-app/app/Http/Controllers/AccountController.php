@@ -21,14 +21,14 @@ class AccountController extends Controller
 
         $bookingService->expireDueHolds();
         $request->attributes->get('ticketBookingNotice')?->refresh();
-        $user->load(['ticketBookings' => fn ($query) => $query->latest()]);
-        $hasBookedTicket = $user->ticketBookings->contains(
-            fn (TicketBooking $booking) => in_array($booking->status, [
-                TicketBooking::STATUS_PENDING_REVIEW,
-                TicketBooking::STATUS_AWAITING_PAYMENT,
-                TicketBooking::STATUS_PAYMENT_PENDING,
-                TicketBooking::STATUS_PAID,
-            ], true),
+        $user->load(['ticketBookings' => fn ($query) => $query->with('items')->latest()]);
+        $bookingSuccessNotice = $user->ticketBookings->first(
+            fn (TicketBooking $booking) => $booking->booking_approved_at?->isAfter(now()->subMinute())
+                && in_array($booking->status, [
+                    TicketBooking::STATUS_AWAITING_PAYMENT,
+                    TicketBooking::STATUS_PAYMENT_PENDING,
+                    TicketBooking::STATUS_PAID,
+                ], true),
         );
         $payments = $user->ticketBookings
             ->filter(fn (TicketBooking $booking) => $booking->payment_submitted_at !== null)
@@ -36,7 +36,7 @@ class AccountController extends Controller
 
         return view('account.status', [
             'user' => $user,
-            'hasBookedTicket' => $hasBookedTicket,
+            'bookingSuccessNotice' => $bookingSuccessNotice,
             'payments' => $payments,
             'cities' => config('locations.cities'),
         ]);

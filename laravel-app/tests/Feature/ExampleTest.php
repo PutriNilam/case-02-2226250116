@@ -93,7 +93,7 @@ class ExampleTest extends TestCase
             'password_confirmation' => 'Password123!',
         ]);
 
-        $response->assertRedirect(route('register.pending'));
+        $response->assertRedirect(route('home'));
         $this->assertGuest();
         $this->assertDatabaseHas('users', [
             'name' => 'Putri Nilam',
@@ -136,7 +136,7 @@ class ExampleTest extends TestCase
             'password' => 'Password123!',
         ]);
 
-        $response->assertRedirect(route('akun.status'));
+        $response->assertRedirect(route('home'));
         $this->assertAuthenticatedAs($user);
     }
 
@@ -204,14 +204,14 @@ class ExampleTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
-    public function test_user_returns_to_order_page_after_login_via_next_parameter(): void
+    public function test_login_redirects_to_home_even_with_a_next_parameter(): void
     {
         $user = User::factory()->create(['password' => 'Password123!']);
 
         $this->get(route('login', ['next' => '/film/dune-part-three/pesan']))->assertOk();
 
         $this->post(route('login.store'), ['email' => $user->email, 'password' => 'Password123!'])
-            ->assertRedirect(url('/film/dune-part-three/pesan'));
+            ->assertRedirect(route('home'));
     }
 
     public function test_next_parameter_rejects_external_urls(): void
@@ -248,18 +248,18 @@ class ExampleTest extends TestCase
         ]);
     }
 
-    public function test_admin_login_goes_to_admin_dashboard_and_approved_user_goes_to_profile(): void
+    public function test_admin_and_approved_user_login_redirect_to_home(): void
     {
         $admin = User::factory()->admin()->create(['password' => 'Password123!']);
         $user = User::factory()->create(['password' => 'Password123!']);
 
         $this->post(route('login.store'), ['email' => $admin->email, 'password' => 'Password123!'])
-            ->assertRedirect(route('admin.registrations'));
+            ->assertRedirect(route('home'));
 
         $this->post(route('logout'));
 
         $this->post(route('login.store'), ['email' => $user->email, 'password' => 'Password123!'])
-            ->assertRedirect(route('akun.status'));
+            ->assertRedirect(route('home'));
     }
 
     public function test_user_with_null_role_is_treated_as_regular_user_and_cannot_open_admin(): void
@@ -408,7 +408,7 @@ class ExampleTest extends TestCase
         $this->post(route('login.store'), [
             'email' => 'everdeen@gmail.com',
             'password' => '1234qweasd',
-        ])->assertRedirect(route('admin.registrations'));
+        ])->assertRedirect(route('home'));
         $this->assertAuthenticatedAs($admin);
 
         $demo = User::where('email', 'user@mytiket.id')->firstOrFail();
