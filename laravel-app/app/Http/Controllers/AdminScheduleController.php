@@ -36,6 +36,7 @@ class AdminScheduleController extends Controller
     {
         $validated = $this->validatedSchedule($request);
         $movie = Movie::query()->findOrFail($validated['movie_id']);
+        $this->ensureOnOrAfterReleaseDate($movie, $validated['show_date']);
         $endsAt = $this->endTime($validated['show_date'], $validated['starts_at'], $movie->duration_minutes);
         $this->ensureNoOverlap($validated['studio_id'], $validated['show_date'], $validated['starts_at'], $endsAt);
 
@@ -59,6 +60,7 @@ class AdminScheduleController extends Controller
     {
         $validated = $this->validatedSchedule($request, $schedule);
         $movie = Movie::query()->findOrFail($validated['movie_id']);
+        $this->ensureOnOrAfterReleaseDate($movie, $validated['show_date']);
         $endsAt = $this->endTime($validated['show_date'], $validated['starts_at'], $movie->duration_minutes);
 
         DB::transaction(function () use ($schedule, $validated, $movie, $endsAt): void {
@@ -191,6 +193,15 @@ class AdminScheduleController extends Controller
         }
 
         return $end->format('H:i');
+    }
+
+    private function ensureOnOrAfterReleaseDate(Movie $movie, string $showDate): void
+    {
+        if ($movie->release_date !== null && Carbon::parse($showDate)->lt($movie->release_date)) {
+            throw ValidationException::withMessages([
+                'show_date' => "Film ini baru rilis tanggal {$movie->release_date->format('d M Y')}. Jadwal tidak boleh sebelum tanggal tersebut.",
+            ]);
+        }
     }
 
     private function ensureNoOverlap(int $studioId, string $showDate, string $startsAt, string $endsAt, ?int $exceptId = null): void

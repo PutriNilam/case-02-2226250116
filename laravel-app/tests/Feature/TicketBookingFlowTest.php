@@ -29,7 +29,11 @@ class TicketBookingFlowTest extends TestCase
             ->get(route('tiket.pesan', ['slug' => 'dune-part-three', 'schedule_id' => $schedule->id]))
             ->assertOk()
             ->assertSee('A20')
-            ->assertSee('13:00–15:30');
+            ->assertSee('13:00–15:30')
+            ->assertSee('Data setiap pembeli')
+            ->assertSee('Nama pembeli')
+            ->assertSee('Email pembeli')
+            ->assertDontSee('penumpang');
 
         $response = $this->actingAs($user)->post(route('tiket.pesan.store', 'dune-part-three'), [
             'schedule_id' => $schedule->id,
@@ -45,6 +49,7 @@ class TicketBookingFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Pesanan Sedang Menunggu Persetujuan')
             ->assertSee('Kursi')
+            ->assertSee('<dt>Pembeli</dt>', false)
             ->assertDontSee('Pendaftaran Disetujui');
 
         $this->actingAs($admin)->patch(route('admin.bookings.approve', $booking))->assertRedirect();
@@ -103,6 +108,46 @@ class TicketBookingFlowTest extends TestCase
 
         $this->assertNotNull($booking->fresh()->user_notified_at);
         $this->assertNull($user->fresh()->status_notified_at);
+    }
+
+    public function test_selected_seats_require_buyer_data_and_complete_request_is_sent_to_admin(): void
+    {
+        $user = User::factory()->create();
+        $schedule = $this->createSchedule('dune-part-three', today()->addDay()->toDateString());
+        $bookingUrl = route('tiket.pesan.store', 'dune-part-three');
+        $formUrl = route('tiket.pesan', ['slug' => 'dune-part-three', 'schedule_id' => $schedule->id]);
+
+        $this->followingRedirects()->actingAs($user)->from($formUrl)
+            ->post($bookingUrl, [
+                'schedule_id' => $schedule->id,
+                'seat_numbers' => ['A1', 'A2'],
+                'passengers' => [
+                    'A1' => ['name' => 'Pembeli Satu', 'email' => 'satu@example.com'],
+                    'A2' => ['name' => '', 'email' => 'dua@example.com'],
+                ],
+            ])
+            ->assertOk()
+            ->assertSee('Pemesanan belum terkirim.')
+            ->assertSee('Nama pembeli harus diisi untuk setiap kursi.');
+        $this->assertDatabaseCount('ticket_bookings', 0);
+
+        $response = $this->actingAs($user)->post($bookingUrl, [
+            'schedule_id' => $schedule->id,
+            'seat_numbers' => ['A1', 'A2'],
+            'passengers' => [
+                'A1' => ['name' => 'Pembeli Satu', 'email' => 'satu@example.com'],
+                'A2' => ['name' => 'Pembeli Dua', 'email' => 'dua@example.com'],
+            ],
+        ]);
+        $booking = TicketBooking::query()->where('user_id', $user->id)->firstOrFail();
+        $response->assertRedirect(route('tiket.pemesanan.menunggu', $booking));
+        $this->assertSame(TicketBooking::STATUS_PENDING_REVIEW, $booking->status);
+        $this->assertSame(2, $booking->items()->count());
+
+        $this->actingAs($user)->get(route('tiket.pemesanan.menunggu', $booking))
+            ->assertOk()
+            ->assertSee('Permintaan kursi berhasil dikirim.')
+            ->assertDontSee('Pemesanan belum terkirim.');
     }
 
     public function test_user_cannot_open_another_users_pending_booking_page(): void

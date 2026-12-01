@@ -83,9 +83,9 @@ class TicketBookingController extends Controller
             'seat_numbers.required' => 'Pilih setidaknya satu kursi.',
             'seat_numbers.max' => 'Maksimal 10 kursi dalam satu pesanan.',
             'seat_numbers.*.distinct' => 'Kursi tidak boleh dipilih lebih dari satu kali.',
-            'passengers.*.name.required' => 'Nama penumpang harus diisi untuk setiap kursi.',
-            'passengers.*.email.required' => 'Email penumpang harus diisi untuk setiap kursi.',
-            'passengers.*.email.email' => 'Masukkan email penumpang yang valid.',
+            'passengers.*.name.required' => 'Nama pembeli harus diisi untuk setiap kursi.',
+            'passengers.*.email.required' => 'Email pembeli harus diisi untuk setiap kursi.',
+            'passengers.*.email.email' => 'Masukkan email pembeli yang valid.',
         ]);
 
         $schedule = MovieSchedule::query()
@@ -108,7 +108,7 @@ class TicketBookingController extends Controller
 
         if ($seatNumbers !== $passengerSeatNumbers) {
             throw ValidationException::withMessages([
-                'passengers' => 'Isi nama dan email penumpang untuk setiap kursi yang dipilih.',
+                'passengers' => 'Isi nama dan email pembeli untuk setiap kursi yang dipilih.',
             ]);
         }
 

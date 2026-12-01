@@ -66,7 +66,7 @@
         </div>
         @if (isset($item))
             <div>
-                <span>Penumpang</span>
+                <span>Pembeli</span>
                 <strong>{{ $item->passenger_name }}</strong>
             </div>
         @endif

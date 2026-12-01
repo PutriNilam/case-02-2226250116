@@ -28,7 +28,7 @@
                     <td data-label="Tanggal tayang">{{ $movie->release_date?->format('d M Y') ?: ($movie->release_label ?: '—') }}</td>
                     <td data-label="Rating">{{ $movie->rating ?: '—' }} · {{ $movie->age_rating }}</td>
                     <td data-label="Harga">Rp {{ number_format($movie->price, 0, ',', '.') }}</td>
-                    <td data-label="Status">{{ ['showing' => 'Tayang', 'coming_soon' => 'Segera', 'hidden' => 'Disembunyikan'][$movie->status] ?? $movie->status }}</td>
+                    <td data-label="Status">{{ ['showing' => 'Sedang tayang', 'coming_soon' => 'Coming soon', 'hidden' => 'Sembunyikan'][$movie->status] ?? $movie->status }}</td>
                     <td data-label="Jadwal">{{ $movie->schedules_count }}</td>
                     <td data-label="Aksi" class="actions">
                         <a class="btn-sm btn-approve" href="{{ route('admin.films.edit', $movie) }}">Ubah</a>

@@ -84,18 +84,18 @@
                             </div>
 
                             <section class="passenger-fields" aria-labelledby="passenger-heading">
-                                <h2 id="passenger-heading">Data setiap penumpang</h2>
-                                <p>Isi nama dan email untuk setiap kursi yang dipilih.</p>
+                                <h2 id="passenger-heading">Data setiap pembeli</h2>
+                                <p>Isi nama dan email pembeli untuk setiap kursi yang dipilih.</p>
                                 @foreach ($schedule->studio->seats as $seat)
                                     <fieldset class="passenger-fieldset" data-passenger-seat="{{ $seat->seat_number }}" @if (!$selectedSeats->contains($seat->seat_number)) hidden @endif>
                                         <legend>Kursi {{ $seat->seat_number }}</legend>
                                         <label>
-                                            <span>Nama penumpang</span>
+                                            <span>Nama pembeli</span>
                                             <input type="text" name="passengers[{{ $seat->seat_number }}][name]"
                                                    value="{{ old('passengers.'.$seat->seat_number.'.name') }}" maxlength="255">
                                         </label>
                                         <label>
-                                            <span>Email penumpang</span>
+                                            <span>Email pembeli</span>
                                             <input type="email" name="passengers[{{ $seat->seat_number }}][email]"
                                                    value="{{ old('passengers.'.$seat->seat_number.'.email') }}" maxlength="255">
                                         </label>
@@ -103,7 +103,7 @@
                                 @endforeach
                             </section>
 
-                            <p class="seat-review-note">Permintaan akan dikirim ke admin setelah data penumpang lengkap. Admin memeriksa ketersediaan sebelum menyetujui.</p>
+                            <p class="seat-review-note">Permintaan akan dikirim ke admin setelah data pembeli lengkap. Admin memeriksa ketersediaan sebelum menyetujui.</p>
 
                             <footer class="seat-submit-row">
                                 <div>
@@ -152,6 +152,7 @@
                     fieldset.hidden = !isSelected;
                     fieldset.querySelectorAll('input').forEach(function (input) {
                         input.required = isSelected;
+                        input.disabled = !isSelected;
                     });
                 });
             }

@@ -38,7 +38,7 @@
                     </div>
                     @if ($booking->items->isNotEmpty())
                         <div>
-                            <dt>Penumpang</dt>
+                            <dt>Pembeli</dt>
                             <dd>{{ $booking->items->pluck('passenger_name')->join(', ') }}</dd>
                         </div>
                     @endif

@@ -25,7 +25,11 @@ class CinemaManagementTest extends TestCase
 
         $this->actingAs($admin);
         $this->get(route('admin.films.index'))->assertOk();
-        $this->get(route('admin.films.create'))->assertOk();
+        $this->get(route('admin.films.create'))
+            ->assertOk()
+            ->assertSee('Sedang tayang')
+            ->assertSee('Coming soon')
+            ->assertSee('Sembunyikan');
         $this->get(route('admin.studios.index'))->assertOk();
         $this->get(route('admin.studios.create'))->assertOk();
         $this->get(route('admin.schedules.index'))->assertOk();
@@ -82,7 +86,7 @@ class CinemaManagementTest extends TestCase
         $this->assertDatabaseCount('studio_seats', 23);
         $this->actingAs($admin)->get(route('admin.studios.edit', $studio))->assertOk();
 
-        $showDate = today()->addDays(2)->toDateString();
+        $showDate = $movie->release_date->copy()->addDays(2)->toDateString();
         $this->actingAs($admin)->post(route('admin.schedules.store'), [
             'movie_id' => $movie->id,
             'studio_id' => $studio->id,
@@ -257,6 +261,54 @@ class CinemaManagementTest extends TestCase
 
         $this->assertDatabaseMissing('movies', ['id' => $movie->id]);
         Storage::disk('public')->assertMissing($posterPath);
+    }
+
+    public function test_admin_cannot_create_or_update_a_schedule_before_the_movie_release_date(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $releaseDate = today()->addDays(10);
+        $movie = Movie::query()->create([
+            'slug' => 'film-belum-rilis',
+            'title' => 'Film Belum Rilis',
+            'genre' => 'Drama',
+            'duration_minutes' => 100,
+            'age_rating' => 'SU',
+            'release_date' => $releaseDate->toDateString(),
+            'price' => 40000,
+            'status' => 'coming_soon',
+        ]);
+        $studio = Studio::query()->firstOrFail();
+        $beforeRelease = $releaseDate->copy()->subDay()->toDateString();
+        $errorMessage = "Film ini baru rilis tanggal {$releaseDate->format('d M Y')}. Jadwal tidak boleh sebelum tanggal tersebut.";
+
+        $this->followingRedirects()->actingAs($admin)->from(route('admin.schedules.create'))
+            ->post(route('admin.schedules.store'), [
+                'movie_id' => $movie->id,
+                'studio_id' => $studio->id,
+                'show_date' => $beforeRelease,
+                'starts_at' => '13:00',
+            ])
+            ->assertOk()
+            ->assertSee($errorMessage);
+
+        $this->actingAs($admin)->post(route('admin.schedules.store'), [
+            'movie_id' => $movie->id,
+            'studio_id' => $studio->id,
+            'show_date' => $releaseDate->toDateString(),
+            'starts_at' => '13:00',
+        ])->assertRedirect(route('admin.schedules.index'));
+        $schedule = MovieSchedule::query()->where('movie_id', $movie->id)->firstOrFail();
+
+        $this->followingRedirects()->actingAs($admin)->from(route('admin.schedules.edit', $schedule))
+            ->put(route('admin.schedules.update', $schedule), [
+                'movie_id' => $movie->id,
+                'studio_id' => $studio->id,
+                'show_date' => $beforeRelease,
+                'starts_at' => '13:00',
+            ])
+            ->assertOk()
+            ->assertSee($errorMessage);
+        $this->assertSame($releaseDate->toDateString(), $schedule->fresh()->show_date->toDateString());
     }
 
     private function createSchedule(Movie $movie, Studio $studio, string $showDate): MovieSchedule

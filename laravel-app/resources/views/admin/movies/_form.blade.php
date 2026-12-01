@@ -12,7 +12,7 @@
     @include('admin.cinema._field', ['name' => 'price', 'label' => 'Harga tiket (Rp)', 'type' => 'number', 'min' => 1, 'max' => 10000000, 'required' => true, 'movie' => $movie])
     <label><span>Status film</span>
         <select name="status" required>
-            @foreach (['showing' => 'Sedang tayang', 'coming_soon' => 'Segera tayang', 'hidden' => 'Disembunyikan'] as $value => $label)
+            @foreach (['showing' => 'Sedang tayang', 'coming_soon' => 'Coming soon', 'hidden' => 'Sembunyikan'] as $value => $label)
                 <option value="{{ $value }}" @selected(old('status', $movie?->status ?? 'showing') === $value)>{{ $label }}</option>
             @endforeach
         </select>
