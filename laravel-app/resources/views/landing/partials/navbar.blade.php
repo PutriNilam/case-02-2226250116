@@ -31,6 +31,17 @@
                         <li><a href="{{ route('home') }}#kontak">Kontak</a></li>
                     </ul>
                 </li>
+                @auth
+                    @unless (auth()->user()->isAdmin())
+                        <li class="has-dropdown">
+                            <a href="{{ route('akun.status') }}" class="dd-trigger">Riwayat <i class="chev"></i></a>
+                            <ul class="dropdown">
+                                <li><a href="{{ route('akun.status') }}#riwayat-pemesanan">Riwayat Pemesanan</a></li>
+                                <li><a href="{{ route('akun.status') }}#riwayat-pembayaran">Riwayat Pembayaran</a></li>
+                            </ul>
+                        </li>
+                    @endunless
+                @endauth
             </ul>
 
             <div class="nav-actions">
@@ -57,7 +68,11 @@
                 </button>
 
                 @auth
-                    <span class="nav-user">{{ auth()->user()->name }}</span>
+                    @if (auth()->user()->isAdmin())
+                        <a href="{{ route('admin.registrations') }}" class="btn btn-primary">Dashboard Admin</a>
+                    @else
+                        <a href="{{ route('akun.status') }}" class="nav-user" title="Lihat status akun">{{ auth()->user()->name }}</a>
+                    @endif
                     <form action="{{ route('logout') }}" method="POST" class="logout-form">
                         @csrf
                         <button type="submit" class="btn btn-outline">Logout</button>

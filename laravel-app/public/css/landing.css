@@ -11,7 +11,7 @@
     --gold: #f5b301;
     --radius: 14px;
     --shadow: 0 8px 28px rgba(3, 4, 94, .15);
-    --nav-h: 82px;
+    --nav-h: 152px;
 }
 
 * {
@@ -130,13 +130,15 @@ button {
     position: sticky;
     top: 0;
     z-index: 50;
+    width: 100%;
     background: var(--navy);
     color: var(--white);
     border-bottom: 3px solid var(--ice);
 }
 
 .nav-inner {
-    max-width: calc(1500px + 4cm);
+    width: 100%;
+    max-width: none;
     margin: 0 auto;
     padding: 0 24px;
     height: var(--nav-h);
@@ -153,19 +155,19 @@ button {
 }
 
 .brand img {
-    width: 70px;
-    height: 70px;
+    width: 140px;
+    height: 140px;
     object-fit: contain;
 }
 
 .logo-slot {
-    width: 52px;
-    height: 52px;
+    width: 104px;
+    height: 104px;
     border: 2px dashed var(--ice);
     border-radius: 10px;
     display: grid;
     place-items: center;
-    font-size: 13px;
+    font-size: 16px;
     letter-spacing: 1px;
     color: var(--ice);
 }
@@ -1610,6 +1612,7 @@ h2 {
 /* ---------- Footer ---------- */
 
 .footer {
+    width: 100%;
     background: var(--black);
     color: #b9c4cc;
     padding-top: 56px;
@@ -1620,7 +1623,8 @@ h2 {
     display: grid;
     grid-template-columns: 1.6fr 1fr 1fr 1fr;
     gap: 32px;
-    max-width: calc(1500px + 4cm);
+    width: 100%;
+    max-width: none;
     padding-bottom: 40px;
 }
 
@@ -1654,6 +1658,26 @@ h2 {
     font-size: 18px;
     margin-top: 10px;
     max-width: 300px;
+}
+
+.no-member {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.landing-auth-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.landing-auth-actions .btn {
+    min-height: 38px;
+    padding: 8px 14px;
+    font-size: 15px;
 }
 
 .brand-footer .brand-text {
@@ -2053,4 +2077,88 @@ h2 {
 /* Ukuran teks dasar */
 body {
     font-size: calc(1rem + 5px);
+}
+
+/* ===================== LOGIN ALERT (modal) ===================== */
+.login-alert {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(3, 4, 94, .55);
+}
+
+.login-alert[hidden] {
+    display: none;
+}
+
+.login-alert-box {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    padding: 32px 28px 28px;
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow);
+    text-align: center;
+    animation: loginAlertPop .2s ease;
+}
+
+.login-alert-box h2 {
+    margin-bottom: 8px;
+    color: var(--navy);
+}
+
+.login-alert-box p {
+    color: var(--muted);
+}
+
+.login-alert-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 22px;
+}
+
+.login-alert-actions .btn-outline {
+    color: var(--deep);
+    border-color: var(--deep);
+}
+
+.login-alert-close {
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    border: 0;
+    background: none;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+}
+/* Varian alert hasil verifikasi pendaftaran */
+.login-alert-box.is-success { border-top: 6px solid #16a34a; }
+.login-alert-box.is-error   { border-top: 6px solid #dc2626; }
+
+.alert-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    color: var(--white);
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.is-success .alert-icon { background: #16a34a; }
+.is-error .alert-icon   { background: #dc2626; }
+
+@keyframes loginAlertPop {
+    from { transform: scale(.92); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
 }

@@ -73,8 +73,16 @@
     </div>
 
     <div class="no-member">
-        <strong>Tanpa membership.</strong>
-        Pilih film, pilih kursi, bayar. Langsung dapat tiket.
+        <span class="no-member-copy">
+            <strong>Tanpa membership.</strong>
+            Pilih film, pilih kursi, bayar. Langsung dapat tiket.
+        </span>
+        @guest
+            <div class="landing-auth-actions" aria-label="Akses akun">
+                <a href="{{ route('login') }}" class="btn btn-outline">Login</a>
+                <a href="{{ route('register') }}" class="btn btn-primary">Sign Up</a>
+            </div>
+        @endguest
     </div>
 
 </section>
@@ -308,11 +316,21 @@
 {{-- ===================== FOOTER ===================== --}}
 @include('landing.partials.footer')
 
+@guest
+    @include('landing.partials.login-alert')
+@endguest
+
+{{-- Alert hasil verifikasi pendaftaran (muncul sekali setelah admin menyetujui/menolak) --}}
+@include('landing.partials.registration-alert')
+@include('landing.partials.ticket-booking-alert')
+
 <script>
     window.MOVIES = @json($searchIndex);
+    window.MYTIKET_AUTH = @json(auth()->check());
 </script>
 
 <script src="{{ asset('js/landing.js') }}"></script>
+<script src="{{ asset('js/login-alert.js') }}"></script>
 
 </body>
 </html>

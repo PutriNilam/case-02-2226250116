@@ -25,6 +25,62 @@
     box-shadow: 0 24px 70px rgba(3, 4, 94, .2);
 }
 
+.auth-pending-container {
+    width: min(760px, 100%);
+    display: block;
+}
+
+.auth-pending-card {
+    text-align: center;
+}
+
+.auth-pending-card .auth-brand {
+    display: flex;
+    margin: 0 auto 30px;
+}
+
+.auth-pending-icon {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: #e8f7ef;
+    color: #16834a;
+    font-size: 34px;
+    font-weight: 800;
+}
+
+.auth-pending-email,
+.auth-pending-note {
+    color: var(--muted);
+}
+
+.auth-pending-email {
+    margin: -8px 0 16px;
+}
+
+.auth-pending-note {
+    max-width: 520px;
+    margin: 0 auto 28px;
+}
+
+.auth-pending-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.auth-pending-actions .btn {
+    min-width: 160px;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .auth-card {
     min-width: 0;
     padding: clamp(30px, 5vw, 58px);
