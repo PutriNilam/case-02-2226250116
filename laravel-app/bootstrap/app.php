@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Middleware\EnsureRegistrationApproved;
+use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\ShareRegistrationNotice;
+use App\Http\Middleware\ShareTicketBookingNotice;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,12 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
-            'approved' => \App\Http\Middleware\EnsureRegistrationApproved::class,
+            'admin' => EnsureUserIsAdmin::class,
+            'approved' => EnsureRegistrationApproved::class,
         ]);
 
-        $middleware->appendToGroup('web', \App\Http\Middleware\ShareRegistrationNotice::class);
-        $middleware->appendToGroup('web', \App\Http\Middleware\ShareTicketBookingNotice::class);
+        $middleware->appendToGroup('web', ShareRegistrationNotice::class);
+        $middleware->appendToGroup('web', ShareTicketBookingNotice::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

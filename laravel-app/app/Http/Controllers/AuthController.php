@@ -106,5 +106,4 @@ class AuthController extends Controller
 
         return redirect()->route('home')->with('status', 'Anda telah keluar.');
     }
-
 }

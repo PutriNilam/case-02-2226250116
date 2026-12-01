@@ -1,9 +1,9 @@
 <?php
 
 use App\Http\Controllers\AccountController;
-use App\Http\Controllers\AdminRegistrationController;
 use App\Http\Controllers\AdminAnnouncementController;
 use App\Http\Controllers\AdminMovieController;
+use App\Http\Controllers\AdminRegistrationController;
 use App\Http\Controllers\AdminScheduleController;
 use App\Http\Controllers\AdminStudioController;
 use App\Http\Controllers\AdminTicketController;

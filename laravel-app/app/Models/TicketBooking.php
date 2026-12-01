@@ -2,22 +2,28 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class TicketBooking extends Model
 {
     use HasFactory;
 
     public const STATUS_PENDING_REVIEW = 'pending_review';
+
     public const STATUS_AWAITING_PAYMENT = 'awaiting_payment';
+
     public const STATUS_PAYMENT_PENDING = 'payment_pending';
+
     public const STATUS_PAID = 'paid';
+
     public const STATUS_BOOKING_REJECTED = 'booking_rejected';
+
     public const STATUS_PAYMENT_REJECTED = 'payment_rejected';
+
     public const STATUS_EXPIRED = 'expired';
 
     protected $fillable = [

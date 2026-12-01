@@ -1,6 +1,6 @@
 # ERD MyTiket
 
-Diagram berikut diselaraskan dengan skema MySQL `mytix_db` yang digunakan aplikasi (MySQL 8.4.3, 17 tabel). Diagram pelanggan dan admin adalah tampilan berbeda dari database yang sama; tabel `users` dipakai bersama, dengan admin dibedakan oleh `role = 'admin'`.
+Diagram berikut diselaraskan dengan skema MySQL `case_02_2226250116` yang digunakan aplikasi (MySQL 8.4.3, 17 tabel). Diagram pelanggan dan admin adalah tampilan berbeda dari database yang sama; tabel `users` dipakai bersama, dengan admin dibedakan oleh `role = 'admin'`.
 
 ## ERD Pelanggan
 
@@ -420,6 +420,6 @@ erDiagram
 - Persetujuan pesanan membuat `ticket_seat_holds` untuk item kursi. Kursi yang tertahan, menunggu verifikasi pembayaran, atau telah dibayar tidak dapat dipesan ulang untuk jadwal yang sama.
 - Perubahan tanggal, jam, atau studio pada jadwal memperbarui snapshot pesanan serta menandai `schedule_changed_at`; jadwal yang telah memiliki pesanan tidak dapat dihapus.
 - Informasi bukti dan status pembayaran tetap berada di `ticket_bookings`; tidak ada tabel pembayaran terpisah. E-ticket dibuat dari item pesanan pada riwayat pembayaran.
-- Kedua diagram mencakup seluruh 17 tabel yang ada di database `mytix_db`, termasuk tabel infrastruktur Laravel. Tabel infrastruktur tidak memiliki relasi foreign key ke tabel domain pada skema ini.
+- Kedua diagram mencakup seluruh 17 tabel yang ada di database `case_02_2226250116`, termasuk tabel infrastruktur Laravel. Tabel infrastruktur tidak memiliki relasi foreign key ke tabel domain pada skema ini.
 - Kolom waktu `created_at` dan `updated_at` tercantum untuk tabel yang memilikinya. Kolom `created_at` pada `jobs` dan `job_batches` adalah integer Unix timestamp, bukan kolom timestamp SQL.
 - Constraint unik gabungan di database: `studio_seats(studio_id, seat_number)`, `ticket_booking_items(ticket_booking_id, seat_number)`, `ticket_seat_holds(schedule_id, studio_seat_id)`, serta `ticket_seat_holds(ticket_booking_item_id)`.

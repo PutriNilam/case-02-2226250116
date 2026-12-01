@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\TicketBooking;
 use App\Models\Movie;
 use App\Models\MovieSchedule;
 use App\Models\StudioSeat;
+use App\Models\TicketBooking;
 use App\Models\TicketSeatHold;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;

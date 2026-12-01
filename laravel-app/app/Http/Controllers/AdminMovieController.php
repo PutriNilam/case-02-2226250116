@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Movie;
 use App\Models\MovieSchedule;
-use Illuminate\Support\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;

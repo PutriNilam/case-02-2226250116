@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Movie;
 use App\Models\MovieSchedule;
 use App\Models\Studio;
-use App\Models\TicketBooking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;

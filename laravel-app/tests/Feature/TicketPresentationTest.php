@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Models\TicketBooking;
 use App\Models\Movie;
 use App\Models\MovieSchedule;
 use App\Models\Studio;
+use App\Models\TicketBooking;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

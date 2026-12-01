@@ -2,13 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Models\TicketBooking;
 use App\Models\Movie;
 use App\Models\MovieSchedule;
 use App\Models\Studio;
+use App\Models\TicketBooking;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -210,7 +211,7 @@ class TicketBookingFlowTest extends TestCase
         $movie = Movie::query()->where('slug', $slug)->firstOrFail();
         $studio = Studio::query()->firstOrFail();
         $startsAt = '13:00';
-        $endsAt = \Illuminate\Support\Carbon::createFromFormat('Y-m-d H:i', "{$showDate} {$startsAt}")
+        $endsAt = Carbon::createFromFormat('Y-m-d H:i', "{$showDate} {$startsAt}")
             ->addMinutes($movie->duration_minutes)
             ->format('H:i');
 

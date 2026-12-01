@@ -53,18 +53,18 @@ class LandingController extends Controller
 
         // Indeks untuk fitur pencarian (semua film, termasuk film di slider)
         $searchIndex = collect($hero)->map(fn ($m) => [
-                'title'  => $m['title'],
-                'genre'  => $m['meta'],
-                'status' => $m['status'] === 'soon' ? 'Presale' : 'Tayang',
-                'url'    => route('film.detail', $m['slug']),
-            ])
+            'title' => $m['title'],
+            'genre' => $m['meta'],
+            'status' => $m['status'] === 'soon' ? 'Presale' : 'Tayang',
+            'url' => route('film.detail', $m['slug']),
+        ])
             ->merge(collect($nowShowing)->map(fn ($m) => [
                 'title' => $m['title'], 'genre' => $m['genre'], 'status' => 'Tayang',
-                'url'   => route('film.detail', $m['slug']),
+                'url' => route('film.detail', $m['slug']),
             ]))
             ->merge(collect($comingSoon)->map(fn ($m) => [
                 'title' => $m['title'], 'genre' => $m['genre'], 'status' => 'Presale',
-                'url'   => route('film.detail', $m['slug']),
+                'url' => route('film.detail', $m['slug']),
             ]))
             ->values();
 
