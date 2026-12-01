@@ -18,6 +18,7 @@ MyTiket adalah aplikasi pemesanan tiket bioskop berbasis web yang dikembangkan m
 ## Fitur Utama
 
 **Pelanggan**
+<<<<<<< HEAD
 - [x] Mendaftar akun dan melihat status pendaftaran; akun menunggu persetujuan admin.
 - [x] Login setelah pendaftaran disetujui.
 - [x] Melihat film Sedang Tayang dan Coming Soon, detail film, poster, trailer, sinopsis, rating, harga, dan jadwal.
@@ -35,6 +36,25 @@ MyTiket adalah aplikasi pemesanan tiket bioskop berbasis web yang dikembangkan m
 - [x] Mengelola film, termasuk poster, trailer YouTube, sinopsis, rating, harga, tanggal, dan status tayang.
 - [x] Mengelola studio, layout kursi, dan jadwal tayang.
 - [x] Mengelola pengumuman (menambah, mengubah, dan menghapus).
+=======
+- [] Mendaftar akun dan melihat status pendaftaran; akun menunggu persetujuan admin.
+- [] Login setelah pendaftaran disetujui.
+- [] Melihat film Sedang Tayang dan Coming Soon, detail film, poster, trailer, sinopsis, rating, harga, dan jadwal.
+- [] Memesan maksimal 10 kursi per pesanan serta mengisi nama dan email setiap penumpang.
+- [] Mengirim permintaan pemesanan untuk ditinjau admin dan melihat statusnya.
+- [] Mengunggah bukti pembayaran JPG/JPEG maksimal 5 MB setelah pemesanan disetujui.
+- [] Melihat status pembayaran dan e-ticket pada halaman status akun.
+- [] Melihat pengumuman.
+
+**Admin**
+- [] Login ke dashboard admin.
+- [] Memverifikasi pendaftaran akun (menyetujui atau menolak).
+- [] Memverifikasi permintaan pemesanan tiket (menyetujui atau menolak).
+- [] Memverifikasi pembayaran berdasarkan bukti transfer (menyetujui atau menolak).
+- [] Mengelola film, termasuk poster, trailer YouTube, sinopsis, rating, harga, tanggal, dan status tayang.
+- [] Mengelola studio, layout kursi, dan jadwal tayang.
+- [] Mengelola pengumuman (menambah, mengubah, dan menghapus).
+>>>>>>> 56480c8c279074c1cb4b0b819b0602fdf541d4e3
 
 ## Spesifikasi Teknis
 
@@ -47,10 +67,17 @@ MyTiket adalah aplikasi pemesanan tiket bioskop berbasis web yang dikembangkan m
 | Library tambahan | Laravel Tinker; PHPUnit dan Faker untuk pengujian; Vite 8 dan Tailwind CSS 4 tersedia untuk pipeline aset |
 
 ## Struktur Database
+Database `case_02_2226250116` terdiri dari tabel aplikasi `users`, `movies`, `studios`, `studio_seats`, `movie_schedules`, `ticket_bookings`, `ticket_booking_items`, `ticket_seat_holds`, dan `announcements`, serta tabel infrastruktur Laravel `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `migrations`, dan `password_reset_tokens`.
 
+<<<<<<< HEAD
 Database `case_02_2226250116` terdiri dari tabel aplikasi `users`, `movies`, `studios`, `studio_seats`, `movie_schedules`, `ticket_bookings`, `ticket_booking_items`, `ticket_seat_holds`, dan `announcements`, serta tabel infrastruktur Laravel `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `migrations`, dan `password_reset_tokens`. ERD lengkap untuk alur pelanggan dan admin tersedia di [laravel-app/docs/ERD.md](laravel-app/docs/ERD.md).
 
 <img width="134" height="402" alt="Struktur tabel database MyTiket di phpMyAdmin" src="https://github.com/user-attachments/assets/dd59c2dd-a1ab-482a-acbc-5c9abccb1a6d" />
+=======
+<img width="134" height="402" alt="image" src="https://github.com/user-attachments/assets/dd59c2dd-a1ab-482a-acbc-5c9abccb1a6d" />
+[<img width="595" height="319" alt="image" src="https://github.com/user-attachments/assets/3a2b4f89-b569-49f3-866f-1ee3ce339495" />
+]
+>>>>>>> 56480c8c279074c1cb4b0b819b0602fdf541d4e3
 
 ## Instalasi
 
@@ -97,7 +124,10 @@ Gunakan terminal Laragon agar versi PHP yang dipilih Laragon digunakan oleh Comp
 |---|---|---|
 | Admin | `everdeen@gmail.com` | `1234qweasd` |
 | User  | `Lucy` | `lucygray@gmail.com` |`1234qweasd` |
+<<<<<<< HEAD
 
+=======
+>>>>>>> 56480c8c279074c1cb4b0b819b0602fdf541d4e3
 
 ## Dependensi
 
@@ -132,8 +162,22 @@ Tes dijalankan dengan `php artisan test` dari folder `laravel-app`. PHPUnit meng
 
 | Tools AI | Dipakai untuk | Link percakapan |
 |---|---|---|
+<<<<<<< HEAD
 | Claude.ai | Membantu mengembangkan keseluruhan aplikasi MyTiket. | [Percakapan 1](https://claude.ai/chat/4100a84b-29f1-48d4-a083-f30aa680c998)<br>[Percakapan 2](https://claude.ai/chat/1c054007-e4fa-4b30-9749-8aae3a9834be) |
 
 ## Screenshot
 
 <img width="954" height="437" alt="Screenshot halaman utama MyTiket" src="https://github.com/user-attachments/assets/1c2242ff-9595-45e2-af3b-e609948b3aee" />
+=======
+| [Claude.ai] | [membantu mengembangkan keseluruhan aplikasi ] | [https://claude.ai/chat/4100a84b-29f1-48d4-a083-f30aa680c998 https://claude.ai/chat/1c054007-e4fa-4b30-9749-8aae3a9834be] |
+
+## Screenshot
+
+[<img width="954" height="437" alt="image" src="https://github.com/user-attachments/assets/1c2242ff-9595-45e2-af3b-e609948b3aee" />
+]<img width="959" height="440" alt="image" src="https://github.com/user-attachments/assets/7a315341-9b56-4507-9f0e-5894dd41211d" />
+<img width="957" height="443" alt="image" src="https://github.com/user-attachments/assets/6e3d8f3d-c8db-4d51-a445-c36e152aa920" />
+<img width="950" height="438" alt="image" src="https://github.com/user-attachments/assets/95ef2217-6a96-4192-af52-05b6d1596767" />
+<img width="958" height="443" alt="image" src="https://github.com/user-attachments/assets/a56ab1f6-e103-42b8-ab63-031ab3781929" />
+
+
+>>>>>>> 56480c8c279074c1cb4b0b819b0602fdf541d4e3
