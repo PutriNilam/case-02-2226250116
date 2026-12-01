@@ -142,4 +142,9 @@ Tes dijalankan dengan `php artisan test` dari folder `laravel-app`. PHPUnit meng
 ## Screenshot
 
 [<img width="954" height="437" alt="image" src="https://github.com/user-attachments/assets/1c2242ff-9595-45e2-af3b-e609948b3aee" />
-]
+]<img width="959" height="440" alt="image" src="https://github.com/user-attachments/assets/7a315341-9b56-4507-9f0e-5894dd41211d" />
+<img width="957" height="443" alt="image" src="https://github.com/user-attachments/assets/6e3d8f3d-c8db-4d51-a445-c36e152aa920" />
+<img width="950" height="438" alt="image" src="https://github.com/user-attachments/assets/95ef2217-6a96-4192-af52-05b6d1596767" />
+<img width="958" height="443" alt="image" src="https://github.com/user-attachments/assets/a56ab1f6-e103-42b8-ab63-031ab3781929" />
+
+
