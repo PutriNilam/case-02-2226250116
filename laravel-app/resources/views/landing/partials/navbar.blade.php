@@ -60,12 +60,14 @@
                     </ul>
                 </div>
 
-                <button class="icon-btn" id="searchBtn" aria-label="Cari film">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                        <circle cx="11" cy="11" r="7"/>
-                        <path d="m20 20-3.5-3.5"/>
-                    </svg>
-                </button>
+                            <form class="nav-search" id="navSearch" role="search" autocomplete="off" onsubmit="return false">
+                <svg class="nav-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="m20 20-3.5-3.5"/>
+                </svg>
+                <input type="search" id="navSearchInput" placeholder="Cari nama film..." aria-label="Cari film" aria-controls="navSearchResults">
+                <ul class="nav-search-results" id="navSearchResults" hidden></ul>
+            </form>
 
                 @auth
                     @if (auth()->user()->isAdmin())

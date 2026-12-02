@@ -625,7 +625,57 @@
             closeSearch();
         }
     });
+    /* =========================
+       SEARCH FILM DI NAVBAR (tengah)
+    ========================= */
+    const navInput = $('#navSearchInput');
+    const navResults = $('#navSearchResults');
 
+    function renderNavResults() {
+        if (!navInput || !navResults) return;
+
+        const q = navInput.value.trim().toLowerCase();
+        navResults.innerHTML = '';
+
+        if (!q) { navResults.hidden = true; return; }
+
+        const found = (window.MOVIES || []).filter(m =>
+            (m.title + ' ' + m.genre).toLowerCase().includes(q)
+        );
+
+        if (!found.length) {
+            navResults.innerHTML = '<li class="none">Film tidak ditemukan.</li>';
+        } else {
+            found.forEach(m => {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = m.url;
+                const t = document.createElement('span');
+                t.textContent = m.title;
+                const s = document.createElement('small');
+                s.textContent = m.genre + ' · ' + m.status;
+                a.append(t, s);
+                li.appendChild(a);
+                navResults.appendChild(li);
+            });
+        }
+        navResults.hidden = false;
+    }
+
+    if (navInput && navResults) {
+        navInput.addEventListener('input', renderNavResults);
+        navInput.addEventListener('focus', renderNavResults);
+        navInput.addEventListener('keydown', e => {
+            if (e.key === 'Escape') { navInput.value = ''; navResults.hidden = true; navInput.blur(); }
+            if (e.key === 'Enter') {
+                const first = $('a', navResults);
+                if (first) window.location.href = first.href;
+            }
+        });
+        document.addEventListener('click', e => {
+            if (!e.target.closest('#navSearch')) navResults.hidden = true;
+        });
+    }
     /* =========================
        COPY PROMO CODE
     ========================= */
