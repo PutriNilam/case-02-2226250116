@@ -8,3 +8,6 @@
         <span>{{ $m['title'] }}</span>
     </div>
 @endif
+@if (!empty($m['bahasa']))
+    <span class="poster-language">{{ $m['bahasa'] }}</span>
+@endif

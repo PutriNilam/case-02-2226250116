@@ -137,6 +137,7 @@ class AdminMovieController extends Controller
             'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('movies', 'slug')->ignore($movie?->id)],
             'title' => ['required', 'string', 'max:255'],
             'genre' => ['required', 'string', 'max:120'],
+            'bahasa' => ['required', 'string', 'max:100'],
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:600'],
             'rating' => ['nullable', 'numeric', 'min:0', 'max:10'],
             'age_rating' => ['required', 'string', 'max:10'],
@@ -155,6 +156,8 @@ class AdminMovieController extends Controller
             'remove_poster' => ['sometimes', 'boolean'],
         ], [
             'slug.regex' => 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.',
+            'bahasa.required' => 'Isi bahasa film.',
+            'bahasa.max' => 'Bahasa film maksimal 100 karakter.',
             'duration_minutes.max' => 'Durasi film maksimal 600 menit.',
             'trailer_url.regex' => 'Masukkan tautan trailer YouTube yang valid.',
             'poster.image' => 'Poster harus berupa gambar.',

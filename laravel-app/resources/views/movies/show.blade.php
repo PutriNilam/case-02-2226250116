@@ -23,6 +23,9 @@
                             <span>{{ $movie->title }}</span>
                         </div>
                     @endif
+                    @if ($posterUrl || !$trailerEmbedUrl)
+                        <span class="poster-language">{{ $movie->bahasa }}</span>
+                    @endif
                 </section>
 
                 <section class="movie-detail-content">
@@ -41,6 +44,7 @@
 
                     <dl class="movie-detail-facts">
                         <div><dt>Genre</dt><dd>{{ $movie->genre }}</dd></div>
+                        <div><dt>Bahasa</dt><dd>{{ $movie->bahasa }}</dd></div>
                         <div><dt>Durasi</dt><dd>{{ $movie->duration_minutes }} menit</dd></div>
                         <div><dt>Rating</dt><dd>{{ $movie->rating ?: 'Belum tersedia' }} / 10</dd></div>
                         <div><dt>Klasifikasi usia</dt><dd>{{ $movie->age_rating }}</dd></div>

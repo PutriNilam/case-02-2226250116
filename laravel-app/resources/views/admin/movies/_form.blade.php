@@ -4,6 +4,12 @@
     @include('admin.cinema._field', ['name' => 'title', 'label' => 'Judul film', 'required' => true, 'movie' => $movie])
     @include('admin.cinema._field', ['name' => 'slug', 'label' => 'Slug URL (huruf kecil dan tanda hubung)', 'required' => true, 'movie' => $movie])
     @include('admin.cinema._field', ['name' => 'genre', 'label' => 'Genre', 'required' => true, 'movie' => $movie])
+    <label>
+        <span>Bahasa film</span>
+        <input type="text" name="bahasa" value="{{ old('bahasa', $movie?->bahasa) }}" maxlength="100" placeholder="Contoh: Indonesia, Inggris, Korea" required>
+        <small>Masukkan bahasa utama film.</small>
+        @error('bahasa')<small class="field-error">{{ $message }}</small>@enderror
+    </label>
     @include('admin.cinema._field', ['name' => 'duration_minutes', 'label' => 'Durasi (menit)', 'type' => 'number', 'min' => 1, 'max' => 600, 'required' => true, 'movie' => $movie])
     @include('admin.cinema._field', ['name' => 'rating', 'label' => 'Rating film', 'movie' => $movie])
     @include('admin.cinema._field', ['name' => 'age_rating', 'label' => 'Klasifikasi usia (contoh SU, 13+, 17+)', 'required' => true, 'movie' => $movie, 'default' => 'SU'])

@@ -26,6 +26,7 @@ class LandingController extends Controller
                 $slide['age'] = $movie->age_rating;
                 $slide['price'] = $movie->price;
                 $slide['genre'] = $movie->genre;
+                $slide['bahasa'] = $movie->bahasa;
                 $slide['duration_minutes'] = $movie->duration_minutes;
                 $slide['youtube'] = $movie->trailer_url;
                 $slide['poster_url'] = $movie->poster_path ? Storage::disk('public')->url($movie->poster_path) : null;
@@ -77,6 +78,7 @@ class LandingController extends Controller
             'slug' => $movie->slug,
             'title' => $movie->title,
             'genre' => $movie->genre,
+            'bahasa' => $movie->bahasa,
             'rating' => is_numeric($movie->rating) ? (float) $movie->rating : 0,
             'duration' => $movie->duration_minutes.' mnt',
             'duration_minutes' => $movie->duration_minutes,

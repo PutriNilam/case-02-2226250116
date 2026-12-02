@@ -14,6 +14,7 @@ class Movie extends Model
         'slug',
         'title',
         'genre',
+        'bahasa',
         'duration_minutes',
         'rating',
         'age_rating',
