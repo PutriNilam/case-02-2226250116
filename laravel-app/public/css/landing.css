@@ -628,6 +628,13 @@ button {
     border-radius: 999px;
 }
 
+.pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
 /* Poster */
 .hero-poster {
     width: 100%;

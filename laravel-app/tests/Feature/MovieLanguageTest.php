@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Movie;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -67,5 +68,20 @@ class MovieLanguageTest extends TestCase
             ->assertSessionHasErrors('bahasa');
 
         $this->assertDatabaseMissing('movies', ['slug' => 'film-tanpa-bahasa']);
+    }
+
+    public function test_hero_slider_shows_short_language_codes_next_to_the_status(): void
+    {
+        $movie = Movie::query()->where('slug', 'dune-part-three')->firstOrFail();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('<span class="pill pill-language" title="Bahasa Inggris">ENG</span>', false);
+
+        $movie->update(['bahasa' => 'Indonesia']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('<span class="pill pill-language" title="Bahasa Indonesia">IND</span>', false);
     }
 }

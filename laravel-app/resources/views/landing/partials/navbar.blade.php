@@ -54,12 +54,6 @@
             {{-- ⬆⬆ --}}
 
             <div class="nav-actions">
-                <div class="location" id="location"> ... </div>
-                {{-- tombol kaca pembesar lama (#searchBtn) SUDAH DIHAPUS dari sini --}}
-                @auth ... @else ... @endauth
-            </div>
-        </nav>
-            <div class="nav-actions">
                 <div class="location" id="location">
                     <button class="loc-btn" id="locBtn" aria-haspopup="listbox" aria-controls="locList" aria-expanded="false">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">

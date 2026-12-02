@@ -29,6 +29,12 @@
         @foreach ($hero as $i => $h)
             @php
                 $soon = $h['status'] === 'soon';
+                $bahasa = trim((string) ($h['bahasa'] ?? ''));
+                $bahasaBadge = match (strtolower($bahasa)) {
+                    'inggris', 'english', 'bahasa inggris' => 'ENG',
+                    'indonesia', 'bahasa indonesia' => 'IND',
+                    default => $bahasa,
+                };
 
                 // Video latar (opsional). Prioritas: link YouTube -> file public/videos/hero/{slug}.mp4
                 $yt = trim((string) ($h['youtube'] ?? ''));
@@ -86,6 +92,9 @@
                         @else
                             <span class="pill">Sedang Tayang</span>
                         @endif
+                        @if ($bahasaBadge !== '')
+                            <span class="pill pill-language" title="Bahasa {{ $bahasa }}">{{ $bahasaBadge }}</span>
+                        @endif
                     </div>
 
                     <h1>{{ $h['title'] }}</h1>
@@ -101,7 +110,7 @@
                 </div>
 
                 <a class="hero-poster" href="{{ route('film.detail', $h['slug']) }}" aria-label="Lihat detail {{ $h['title'] }}">
-                    @include('landing.poster', ['m' => $h])
+                    @include('landing.poster', ['m' => $h, 'showLanguage' => false])
                 </a>
 
             </article>

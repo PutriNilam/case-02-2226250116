@@ -21,6 +21,15 @@ class ExampleTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_location_navigation_does_not_show_placeholder_content(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="locBtn"', false)
+            ->assertDontSee('id="location"> ... </div>', false)
+            ->assertDontSee('@auth ... @else ... @endauth');
+    }
+
     public function test_coming_soon_movies_show_the_requested_titles(): void
     {
         $response = $this->get('/');
